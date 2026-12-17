@@ -16,6 +16,11 @@ assert.ok(!html.toLowerCase().includes("firebase"), "Firebase integration remain
 assert.ok(!html.includes("callGeminiText"), "Gemini caller remains in frontend.");
 assert.ok(!html.includes('id="view-ailab"'), "AI Lab UI remains in frontend.");
 assert.ok(!html.includes('id="view-crew"'), "Firebase multiplayer UI remains in frontend.");
+assert.ok(!html.includes("switchTab(\'crew\')"), "Dead Firebase profile navigation remains.");
+assert.ok(!html.includes("switchTab(\'ailab\')"), "Dead Gemini AI navigation remains.");
+assert.ok(!html.includes("switchAiSubTab"), "Dead AI subtab navigation remains.");
+assert.ok(!html.includes("gstatic.com/firebase"), "Firebase SDK import remains in frontend.");
+assert.ok(html.includes("window.toggleRadioPlayPause"), "Local radio controls are missing.");
 assert.ok(existsSync("vercel.json"), "Vercel configuration is missing.");
 assert.ok(existsSync("scripts/generate-config.mjs"), "Static build generator is missing.");
 assert.ok(existsSync("dist/index.html"), "Frontend entry point was not copied to dist.");
