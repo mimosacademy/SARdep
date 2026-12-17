@@ -853,6 +853,8 @@
     };
   </script>
   <script type="module">
+    // Keep app initialization grouped without external cloud-service bootstrap.
+    {
 
     // --- 1. UTILITI ASAS & AUDIO SFX ---
     window.escapeHTML = function(str) {
@@ -1862,6 +1864,7 @@
     renderDashboardAndPlanner();
     renderRadioPlaylist();
 
+    }
   </script>
 </body>
 </html>
