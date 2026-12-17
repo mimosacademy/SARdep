@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="San Andreas Tech Academy — platform pembelajaran interaktif Teknologi Elektronik Tingkatan 4." />
+  <meta name="theme-color" content="#080d18" />
+  <title>GTA: San Andreas Tech Academy — Teknologi Elektronik T4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="/firebase-config.js"></script>
+  <!-- Fon Grafiti Los Santos & Fon Bacaan Nota -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Permanent+Marker&family=Rubik+Spray+Paint&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            graffiti: ['"Sedgwick Ave Display"', '"Rubik Spray Paint"', 'cursive'],
+            display: ['"Permanent Marker"', '"Rubik Spray Paint"', 'cursive'],
+            spray: ['"Rubik Spray Paint"', 'cursive'],
+            sans: ['"Chakra Petch"', 'sans-serif'],
+            mono: ['"Chakra Petch"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --sky-top: #1a0b2e;
+      --sky-mid: #7b2cbf;
+      --sky-low: #ff6b35;
+      --sky-horizon: #ffbe0b;
+    }
+    body.la-night {
+      --sky-top: #040711;
+      --sky-mid: #0c1631;
+      --sky-low: #172554;
+      --sky-horizon: #1e3a8a;
+    }
+    body {
+      background-color: #050811;
+      color: #f8fafc;
+      font-family: 'Chakra Petch', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Latar Belakang Fotografi Realistik Los Angeles */
+    #laRealBg {
+      background-image: url('https://images.unsplash.com/photo-1534190760961-74e8c1c5c3da?auto=format&fit=crop&w=2000&q=85');
+      background-size: cover;
+      background-position: center bottom;
+      transition: filter 0.7s ease, background-image 0.7s ease, transform 0.7s ease;
+      filter: brightness(0.82) contrast(1.06) saturate(1.15);
+    }
+    body.la-night #laRealBg {
+      background-image: url('https://images.unsplash.com/photo-1515896769750-31548aa180ed?auto=format&fit=crop&w=2000&q=85');
+      filter: brightness(0.68) contrast(1.15) saturate(1.1);
+    }
+
+    /* Tipografi Grafiti GTA */
+    .gta-stroke {
+      -webkit-text-stroke: 1.5px #050811;
+      text-shadow: 3px 3px 0px #050811, 0 0 18px rgba(16, 185, 129, 0.45);
+    }
+    .gta-money {
+      font-family: 'Rubik Spray Paint', cursive;
+      color: #4ade80;
+      -webkit-text-stroke: 1px #052e16;
+      text-shadow: 2px 2px 0px #052e16;
+      letter-spacing: 0.05em;
+    }
+    .gta-panel {
+      background: rgba(9, 14, 28, 0.38);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      border: 1px solid rgba(226, 232, 240, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .gta-panel h2, .gta-panel h3, .gta-panel h4, .gta-panel p, .gta-panel li, .gta-panel label, .gta-panel span {
+      text-shadow: 0 1px 4px rgba(2, 6, 23, 0.95), 0 0 8px rgba(2, 6, 23, 0.7);
+    }
+    .gta-panel h2, .gta-panel h3, .gta-panel h4, .gta-panel p, .gta-panel li, .gta-panel label, .gta-panel span {
+      text-shadow: 0 1px 3px rgba(2, 6, 23, 0.88);
+    }
+    .gta-tab {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      backdrop-filter: blur(6px);
+      transition: all 0.2s ease;
+    }
+    .gta-tab.active {
+      border-color: #34d399;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* Animasi Latar Belakang Los Angeles */
+    @keyframes palmSway {
+      0%, 100% { transform: rotate(-2deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    .palm-sway {
+      transform-origin: bottom center;
+      animation: palmSway 6s ease-in-out infinite;
+    }
+    @keyframes ferrisSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .ferris-wheel {
+      transform-origin: 830px 330px;
+      animation: ferrisSpin 36s linear infinite;
+    }
+    @keyframes trafficMoveRight {
+      0% { transform: translateX(-120px); }
+      100% { transform: translateX(1320px); }
+    }
+    @keyframes trafficMoveLeft {
+      0% { transform: translateX(1320px); }
+      100% { transform: translateX(-120px); }
+    }
+    .car-r { animation: trafficMoveRight 11s linear infinite; }
+    .car-l { animation: trafficMoveLeft 9s linear infinite; }
+    @keyframes beaconBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+    .beacon { animation: beaconBlink 1.4s infinite; }
+
+    /* Radar Minimap */
+    @keyframes radarSweep {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .radar-sweep {
+      transform-origin: center;
+      animation: radarSweep 4s linear infinite;
+    }
+
+    /* Kesan Skrin WASTED GTA */
+    body.gta-wasted-fx {
+      filter: grayscale(92%) contrast(1.25) brightness(0.75);
+      transition: filter 0.35s ease;
+    }
+    @keyframes wastedSlam {
+      0% { transform: scale(2.4); opacity: 0; letter-spacing: 0.3em; }
+      60% { transform: scale(0.95); opacity: 1; letter-spacing: 0.08em; }
+      100% { transform: scale(1); opacity: 1; letter-spacing: 0.12em; }
+    }
+    .wasted-text-anim {
+      animation: wastedSlam 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(9, 13, 24, 0.8); }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #34d399; }
+  
+    /* =========================================================
+       PROFESSIONAL UI/UX LAYER — SAN ANDREAS TECH ACADEMY
+       Presentation-only overrides; application logic is unchanged.
+    ========================================================= */
+    :root {
+      color-scheme: dark;
+      --app-bg: #080d18;
+      --surface: rgba(15, 23, 42, .94);
+      --surface-raised: rgba(20, 30, 49, .96);
+      --line: rgba(148, 163, 184, .18);
+      --muted: #9aa9bd;
+      --accent: #34d399;
+      --accent-soft: rgba(52, 211, 153, .12);
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--app-bg) !important;
+      color: #e7edf6;
+      font-family: 'DM Sans', 'Chakra Petch', sans-serif !important;
+      line-height: 1.55;
+    }
+    #laRealBg {
+      opacity: .12;
+      filter: grayscale(.75) brightness(.42) saturate(.55) !important;
+      transform: scale(1.02);
+    }
+    body.la-night #laRealBg { opacity: .09; }
+    .fixed.inset-0.pointer-events-none > div:last-child {
+      background: linear-gradient(180deg, rgba(7, 12, 23, .72), rgba(7, 12, 23, .92) 48%, #080d18 100%) !important;
+      opacity: 1;
+    }
+    .font-graffiti, .font-display, .font-spray {
+      font-family: 'Space Grotesk', 'Chakra Petch', sans-serif !important;
+      font-weight: 700;
+      letter-spacing: .015em;
+      -webkit-text-stroke: 0 !important;
+      text-shadow: none !important;
+    }
+    .gta-stroke, .gta-money {
+      -webkit-text-stroke: 0 !important;
+      text-shadow: none !important;
+      font-family: 'Space Grotesk', sans-serif !important;
+      font-weight: 700;
+      letter-spacing: -.025em;
+    }
+    .gta-money { color: #6ee7b7; }
+    .gta-panel {
+      background: linear-gradient(145deg, rgba(19, 29, 47, .97), rgba(12, 19, 33, .97)) !important;
+      border: 1px solid var(--line) !important;
+      border-radius: 16px !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255,255,255,.035) !important;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+    .gta-panel:hover {
+      border-color: rgba(148, 163, 184, .28) !important;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255,255,255,.04) !important;
+    }
+    .gta-panel h2, .gta-panel h3, .gta-panel h4,
+    .gta-panel p, .gta-panel li, .gta-panel label, .gta-panel span {
+      text-shadow: none !important;
+    }
+    header {
+      background: rgba(8, 13, 24, .94) !important;
+      border-bottom: 1px solid rgba(148, 163, 184, .16) !important;
+      box-shadow: 0 8px 28px rgba(0,0,0,.2);
+      backdrop-filter: blur(18px) !important;
+      -webkit-backdrop-filter: blur(18px) !important;
+    }
+    header h1 {
+      font-size: clamp(1rem, 2vw, 1.35rem) !important;
+      letter-spacing: .035em !important;
+      line-height: 1.15 !important;
+    }
+    header nav {
+      flex-wrap: nowrap !important;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+      padding-top: 2px;
+    }
+    .gta-tab {
+      flex: 0 0 auto;
+      border: 1px solid rgba(148, 163, 184, .16) !important;
+      border-radius: 9px !important;
+      background: rgba(30, 41, 59, .55) !important;
+      color: #cbd5e1 !important;
+      font-family: 'DM Sans', sans-serif !important;
+      font-size: .76rem !important;
+      font-weight: 700;
+      letter-spacing: .045em !important;
+      padding: .65rem .9rem !important;
+      box-shadow: none !important;
+      transform: none !important;
+    }
+    .gta-tab:hover {
+      background: rgba(51, 65, 85, .72) !important;
+      border-color: rgba(148, 163, 184, .36) !important;
+      color: #fff !important;
+    }
+    .gta-tab.active {
+      color: #a7f3d0 !important;
+      background: rgba(16, 185, 129, .13) !important;
+      border-color: rgba(52, 211, 153, .55) !important;
+      box-shadow: inset 0 -2px 0 #34d399 !important;
+    }
+    main { padding-top: 1.5rem !important; padding-bottom: 3rem !important; }
+    main h2, main h3, main h4 {
+      line-height: 1.25;
+      letter-spacing: -.015em;
+    }
+    main .text-xs { line-height: 1.55; }
+    main button, header button, main a, header label {
+      transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    main button:not(:disabled):active, header button:active { transform: translateY(1px); }
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    textarea, select {
+      border-color: rgba(148, 163, 184, .24) !important;
+      border-radius: 9px !important;
+      background-color: rgba(8, 14, 26, .9) !important;
+      color: #e5edf7 !important;
+      min-height: 40px;
+    }
+    input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible {
+      outline: 2px solid rgba(52, 211, 153, .78) !important;
+      outline-offset: 2px;
+    }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    ::selection { background: rgba(52, 211, 153, .32); color: #fff; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1220; }
+    ::-webkit-scrollbar-thumb { background: #334155; border: 2px solid #0b1220; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    @media (max-width: 640px) {
+      header > div:first-child { align-items: flex-start !important; }
+      header > div:first-child > div:last-child { width: 100%; justify-content: flex-start; }
+      header nav { padding-bottom: .65rem !important; }
+      .gta-tab { font-size: .7rem !important; padding: .6rem .75rem !important; }
+      main { padding-left: .85rem !important; padding-right: .85rem !important; }
+      .gta-panel { border-radius: 13px !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between relative selection:bg-emerald-400 selection:text-slate-950">
+
+  <!-- =========================================================
+       LATAR BELAKANG FOTOGRAFI REALISTIK LOS ANGELES (SUNSET / NIGHT)
+  ========================================================= -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <div id="laRealBg" class="absolute inset-0 scale-105"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/35 via-slate-950/10 to-slate-950/55"></div>
+  </div>
+
+  <!-- Toast Notification & Screen Time Alert Modal -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- =========================================================
+       OVERLAY SINEMATIK GTA: WASTED EFFECT
+  ========================================================= -->
+  <div id="gtaWastedOverlay" class="hidden fixed inset-0 z-[70] pointer-events-none flex items-center justify-center bg-black/45">
+    <div class="w-full py-7 sm:py-10 bg-gradient-to-r from-transparent via-black/90 to-transparent border-y-2 border-rose-600/60 text-center shadow-2xl">
+      <div class="wasted-text-anim font-graffiti text-5xl sm:text-7xl md:text-8xl text-rose-600 tracking-widest select-none" style="-webkit-text-stroke: 2px #090d16; text-shadow: 0 0 28px rgba(225, 29, 72, 0.85), 4px 4px 0px #000;">
+        WASTED
+      </div>
+      <p id="wastedSubText" class="font-mono text-xs sm:text-sm text-slate-200 mt-2 uppercase tracking-widest">
+        LITAR PINTAS! JAWAPAN KURANG TEPAT
+      </p>
+    </div>
+  </div>
+
+  <div id="screenTimeAlertModal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="gta-panel rounded-2xl p-6 max-w-md w-full border-2 border-amber-400 text-center space-y-4">
+      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 text-amber-300 font-mono text-sm font-bold">TIME</div>
+      <h3 class="font-graffiti text-3xl text-amber-300">WASTED EYE STRAIN!</h3>
+      <p class="text-xs sm:text-sm text-slate-200">Had masa skrin sesi belajar anda telah tamat. Rehatkan mata selama 20 saat (lihat objek jauh) sebelum menyambung misi!</p>
+      <div class="flex justify-center gap-3">
+        <button onclick="dismissScreenTimeAlert(15)" class="px-4 py-2 rounded-lg bg-emerald-500 text-slate-950 font-display text-sm font-bold hover:bg-emerald-400">+15 MINIT LAGI</button>
+        <button onclick="resetScreenTimer()" class="px-4 py-2 rounded-lg bg-slate-800 text-white font-display text-sm hover:bg-slate-700">RESET PEMASA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOP HUD GTA: SAN ANDREAS TECH ACADEMY
+  ========================================================= -->
+  <header class="relative z-20 bg-slate-950/42 backdrop-blur-sm border-b border-slate-700/60 sticky top-0">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Kiri HUD: Gambar Profil, Tajuk Grafiti & Status Pemain -->
+      <div class="flex items-center gap-3">
+        <button onclick="switchTab('crew')" title="Tukar Gambar Profil" class="relative w-12 h-12 rounded-full bg-slate-900 border-2 border-emerald-400 flex items-center justify-center overflow-hidden shrink-0 group shadow-lg">
+          <img id="hudAvatarImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/120x120/0f172a/34d399?text=T4'" alt="Profil" class="w-full h-full object-cover">
+          <span class="absolute inset-0 bg-slate-950/70 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[9px] font-mono text-emerald-300 transition">EDIT</span>
+        </button>
+        <div>
+          <h1 class="font-graffiti text-xl sm:text-2xl text-white gta-stroke leading-none">SAN ANDREAS TECH ACADEMY</h1>
+          <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] font-mono">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">LVL <span id="levelNum">1</span></span>
+            <span id="rankTitleBadge" class="text-amber-300 font-semibold">ROOKIE TECH</span>
+            <span class="text-slate-500">|</span>
+            <span id="hudPlayerBadge" class="text-cyan-300">Pelajar T4 • ID-000000</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kanan HUD: Wang XP, Wanted Stars, Screen Time & Suasana LA -->
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-4">
+        <!-- Kaunter Duit / XP -->
+        <div class="text-right">
+          <div id="cashDisplay" class="gta-money text-xl sm:text-2xl leading-none">$00001250</div>
+          <div id="wantedStarsContainer" class="flex justify-end gap-0.5 text-xs mt-1 text-amber-400">
+            <span>★</span><span class="opacity-30">★</span><span class="opacity-30">★</span><span class="opacity-30">★</span><span class="opacity-30">★</span>
+          </div>
+        </div>
+
+        <!-- Bar Kemajuan Misi -->
+        <div class="hidden md:block w-28">
+          <div class="flex justify-between text-[10px] font-mono text-slate-400 mb-0.5">
+            <span>RESPECT</span>
+            <span id="missionProgressText">25%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden border border-slate-700">
+            <div id="missionProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-cyan-400 transition-all" style="width: 25%"></div>
+          </div>
+        </div>
+
+        <!-- Pemasa Screen Time -->
+        <div class="bg-slate-900/90 border border-slate-700 rounded-lg px-2.5 py-1.5 flex items-center gap-2">
+          <div>
+            <span class="block text-[9px] font-mono text-slate-400 uppercase">SCREEN TIME</span>
+            <span id="hudTimerDisplay" class="font-mono text-xs sm:text-sm font-bold text-cyan-300">00:00 / 45m</span>
+          </div>
+          <div class="flex items-center gap-1">
+            <input type="number" id="screenLimitCustomInput" min="1" max="300" value="45" title="Had masa (minit)" onchange="applyCustomScreenLimit()" class="w-12 bg-slate-800 border border-slate-600 rounded text-[11px] font-mono text-white px-1.5 py-0.5 text-center focus:outline-none focus:border-cyan-400">
+            <span class="text-[10px] font-mono text-slate-400">m</span>
+            <button type="button" onclick="applyCustomScreenLimit()" class="px-1.5 py-0.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-[10px] font-mono text-cyan-300 hover:bg-cyan-500/30 transition">SET</button>
+          </div>
+        </div>
+
+        <!-- Butang LA Sunset/Night & Bunyi -->
+        <div class="flex items-center gap-1.5">
+          <button id="radioHudToggleBtn" onclick="toggleRadioDrawer()" class="px-2.5 py-1.5 rounded-lg bg-purple-500/20 border border-purple-400/50 text-purple-200 font-display text-xs hover:bg-purple-500/30 transition flex items-center gap-1">
+            FM RADIO
+          </button>
+          <button id="laThemeBtn" onclick="toggleLATheme()" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-200 font-display text-xs hover:bg-amber-500/30 transition">
+            LA SUNSET
+          </button>
+          <label title="Muat Naik Gambar Background Sendiri" class="px-2.5 py-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-display text-xs hover:bg-cyan-500/30 transition cursor-pointer">
+            CUSTOM BG
+            <input type="file" accept="image/*" onchange="handleCustomBackgroundUpload(event)" class="hidden">
+          </label>
+          <button id="clearCustomBgBtn" onclick="clearCustomBackground()" class="hidden px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-300 font-mono text-[10px] hover:border-rose-400 transition" title="Kembali ke latar belakang LA">
+            RESET BG
+          </button>
+          <button id="soundToggleBtn" onclick="toggleSoundFX()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-600 text-slate-200 font-mono text-xs hover:border-emerald-400 transition">
+            SFX ON
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAR NAVIGASI TAB UTAMA -->
+    <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 flex flex-wrap gap-1.5 sm:gap-2">
+      <button id="tab-mission" onclick="switchTab('mission')" class="gta-tab active px-3.5 py-2 rounded font-display text-sm sm:text-base tracking-wider bg-emerald-600/20 text-emerald-300 border-emerald-400">
+        MISSION BRIEF
+      </button>
+      <button id="tab-ailab" onclick="switchTab('ailab')" class="gta-tab px-3.5 py-2 rounded font-display text-sm sm:text-base tracking-wider bg-slate-900/80 text-cyan-300 border-slate-700 hover:border-cyan-400">
+        AI TECH LAB
+      </button>
+      <button id="tab-planner" onclick="switchTab('planner')" class="gta-tab px-3.5 py-2 rounded font-display text-sm sm:text-base tracking-wider bg-slate-900/80 text-orange-300 border-slate-700 hover:border-orange-400">
+        DASHBOARD & PLANNER
+      </button>
+      <button id="tab-quiz" onclick="switchTab('quiz')" class="gta-tab px-3.5 py-2 rounded font-display text-sm sm:text-base tracking-wider bg-slate-900/80 text-amber-300 border-slate-700 hover:border-amber-400">
+        HEIST QUIZ
+      </button>
+      <button id="tab-game" onclick="switchTab('game')" class="gta-tab px-3.5 py-2 rounded font-display text-sm sm:text-base tracking-wider bg-slate-900/80 text-purple-300 border-slate-700 hover:border-purple-400">
+        CIRCUIT RUNNER
+      </button>
+      <button id="tab-crew" onclick="switchTab('crew')" class="gta-tab relative px-3.5 py-2 rounded font-display text-sm sm:text-base tracking-wider bg-slate-900/80 text-pink-300 border-slate-700 hover:border-pink-400">
+        CREW COMMS
+        <span id="friendReqTabBadge" class="hidden ml-1 px-1.5 py-0.2 rounded-full bg-rose-500 text-white font-mono text-[10px]">0</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- =========================================================
+       KANDUNGAN UTAMA APLIKASI
+  ========================================================= -->
+  <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- =========================================================
+         VIEW 1: MISSION BRIEF (NOTA T4 + KALKULATOR + PERINTANG)
+    ========================================================= -->
+    <section id="view-mission" class="view-section space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- Kad Misi 1 -->
+        <div class="gta-panel rounded-xl p-4 border-l-4 border-emerald-400 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">MISI 01 • KSSM PKE</span>
+              <button onclick="speakMission('Misi 1: Dunia Kejuruteraan Elektrik dan Elektronik. Badan kawal selia ialah Lembaga Jurutera Malaysia. Utamakan keselamatan, penebatan, pembumian dan gelang tangan anti-statik ESD.')" class="text-xs text-cyan-300 hover:underline font-mono">[AUDIO]</button>
+            </div>
+            <h3 class="font-display text-xl text-white mt-2">KESELAMATAN, ESD & ETIKA LJM</h3>
+            <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5 mt-2 list-disc pl-4">
+              <li><strong>Subbidang Utama:</strong> Kuasa, Telekomunikasi, Instrumentasi, dan Kawalan (PLC/Robotik).</li>
+              <li><strong>LJM (BEM):</strong> Lembaga Jurutera Malaysia mendaftar jurutera profesional (gelaran <strong>Ir.</strong>). Keutamaan: <strong>keselamatan awam</strong>.</li>
+              <li><strong>Perlindungan Elektrik (AKKP 1994):</strong> Penebatan, pembumian (earthing), Fius, MCB, dan ELCB/RCCB.</li>
+              <li><strong>Keselamatan ESD:</strong> Pakai <em>anti-static wrist strap</em> & <em>ESD mat</em> supaya cas statik tidak merosakkan IC.</li>
+            </ul>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+            <button onclick="completeMissionCard(this, 100)" class="px-3 py-1.5 rounded bg-emerald-500 text-slate-950 font-display text-xs font-bold hover:bg-emerald-400">TUNTUT +$100 XP</button>
+            <button onclick="pingMissionToSquad('Misi 01: Keselamatan ESD & Etika LJM')" class="px-2.5 py-1.5 rounded bg-slate-800 text-cyan-300 text-xs hover:bg-slate-700">KONGSI KE SQUAD</button>
+          </div>
+        </div>
+
+        <!-- Kad Misi 2 -->
+        <div class="gta-panel rounded-xl p-4 border-l-4 border-cyan-400 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">MISI 02 • LITAR ASAS</span>
+              <button onclick="speakMission('Misi 2: Arus Terus mengalir satu arah seperti bateri dan sel solar. Arus Ulang-Alik berubah arah secara berkala seperti bekalan TNB 240 Volt 50 Hertz. Hukum Ohm ialah V bersamaan I darab R.')" class="text-xs text-cyan-300 hover:underline font-mono">[AUDIO]</button>
+            </div>
+            <h3 class="font-display text-xl text-white mt-2">AT vs AU, HUKUM OHM & LITAR</h3>
+            <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5 mt-2 list-disc pl-4">
+              <li><strong>Arus Terus (AT/DC):</strong> Mengalir <strong>satu arah</strong> sahaja (bateri, sel solar PV).</li>
+              <li><strong>Arus Ulang-Alik (AU/AC):</strong> Berubah arah berkala (TNB 230V/240V, 50Hz).</li>
+              <li><strong>Formula Kunci:</strong> Hukum Ohm $V = I \times R$ | Kuasa $P = V \times I$.</li>
+              <li><strong>Siri vs Selari:</strong> Siri ($I_T = I_1 = I_2$, $R_T = R_1 + R_2$). Selari ($V_T = V_1 = V_2$, $I_T = I_1 + I_2$).</li>
+            </ul>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+            <button onclick="completeMissionCard(this, 100)" class="px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-display text-xs font-bold hover:bg-cyan-400">TUNTUT +$100 XP</button>
+            <button onclick="pingMissionToSquad('Misi 02: Hukum Ohm & Litar Siri/Selari')" class="px-2.5 py-1.5 rounded bg-slate-800 text-cyan-300 text-xs hover:bg-slate-700">KONGSI KE SQUAD</button>
+          </div>
+        </div>
+
+        <!-- Kad Misi 3 & 4 -->
+        <div class="gta-panel rounded-xl p-4 border-l-4 border-amber-400 flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">MISI 03 & 04 • KOMPONEN</span>
+              <button onclick="speakMission('Misi 3 dan 4: Diod simpang P-N membenarkan arus mengalir semasa pincang hadapan. Penerus menukarkan arus ulang-alik kepada arus terus. Transistor BJT mempunyai kaki Base, Collector dan Emitter.')" class="text-xs text-cyan-300 hover:underline font-mono">[AUDIO]</button>
+            </div>
+            <h3 class="font-display text-xl text-white mt-2">DIOD, PENERUS, BJT & OSILOSKOP</h3>
+            <ul class="text-xs sm:text-sm text-slate-200 space-y-1.5 mt-2 list-disc pl-4">
+              <li><strong>Diod Simpang P-N (Si 0.7V / Ge 0.3V):</strong> Mengalirkan arus semasa <strong>Pincang Hadapan</strong> (Anod +, Katod -).</li>
+              <li><strong>Penerus (Rectifier):</strong> Tukar <strong>AU kepada AT</strong> + Kapasitor sebagai penapis riak.</li>
+              <li><strong>Transistor BJT (NPN/PNP):</strong> Kaki <em>Base, Collector, Emitter</em> (suis & penguat).</li>
+              <li><strong>PCB & Ujian:</strong> Pematerian THT vs SMD; Osiloskop papar bentuk gelombang isyarat.</li>
+            </ul>
+          </div>
+          <div class="pt-2 border-t border-slate-800 flex justify-between items-center">
+            <button onclick="completeMissionCard(this, 100)" class="px-3 py-1.5 rounded bg-amber-400 text-slate-950 font-display text-xs font-bold hover:bg-amber-300">TUNTUT +$100 XP</button>
+            <button onclick="pingMissionToSquad('Misi 03 & 04: Diod Penerus, Transistor BJT & Osiloskop')" class="px-2.5 py-1.5 rounded bg-slate-800 text-cyan-300 text-xs hover:bg-slate-700">KONGSI KE SQUAD</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALAT INTERAKTIF MAKMAL: KALKULATOR HUKUM OHM & PENYAHKOD PERINTANG -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Kalkulator Hukum Ohm -->
+        <div class="gta-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl text-emerald-300">KALKULATOR HUKUM OHM (V = I × R)</h3>
+            <span id="ohmPowerBadge" class="text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300">Kuasa (P): 0.00 W</span>
+          </div>
+          <p class="text-xs text-slate-400">Isi mana-mana <strong>dua nilai</strong> dan tekan KIRA untuk mencari nilai ketiga serta kuasa elektrik:</p>
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Voltan V (Volt)</label>
+              <input type="number" id="calcV" placeholder="cth: 12" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm font-mono text-white">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Arus I (Ampere)</label>
+              <input type="number" id="calcI" step="0.01" placeholder="cth: 0.5" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm font-mono text-white">
+            </div>
+            <div>
+              <label class="text-[11px] text-slate-300 block mb-1">Rintangan R (Ω)</label>
+              <input type="number" id="calcR" placeholder="cth: 24" class="w-full bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm font-mono text-white">
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="runOhmCalc()" class="px-4 py-2 rounded bg-emerald-500 text-slate-950 font-display text-sm font-bold hover:bg-emerald-400">KIRA SEKARANG</button>
+            <button onclick="clearOhmCalc()" class="px-3 py-2 rounded bg-slate-800 text-slate-300 text-xs hover:bg-slate-700">RESET</button>
+          </div>
+        </div>
+
+        <!-- Penyahkod Kod Warna Perintang -->
+        <div class="gta-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl text-amber-300">PENYAHKOD PERINTANG 4-JALUR</h3>
+            <span id="resistorValueBadge" class="text-sm font-mono font-bold px-3 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40">1.0 kΩ ±5%</span>
+          </div>
+          <!-- Visual Badan Perintang -->
+          <div class="flex items-center justify-center py-2.5 bg-slate-950/80 rounded-lg border border-slate-800">
+            <div class="w-10 h-1 bg-slate-400"></div>
+            <div class="w-44 h-10 bg-[#d6b88d] rounded-xl border-2 border-[#a8895e] flex items-center justify-evenly px-3">
+              <div id="rBand1" class="w-2.5 h-full bg-[#78350f]"></div>
+              <div id="rBand2" class="w-2.5 h-full bg-black"></div>
+              <div id="rBand3" class="w-2.5 h-full bg-red-600"></div>
+              <div class="w-2"></div>
+              <div id="rBand4" class="w-2.5 h-full bg-yellow-400"></div>
+            </div>
+            <div class="w-10 h-1 bg-slate-400"></div>
+          </div>
+          <div class="grid grid-cols-4 gap-2 text-xs">
+            <select id="selBand1" onchange="updateResistorDecoder()" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-white">
+              <option value="1" selected>1: Perang</option>
+              <option value="2">2: Merah</option>
+              <option value="3">3: Jingga</option>
+              <option value="4">4: Kuning</option>
+              <option value="5">5: Hijau</option>
+              <option value="6">6: Biru</option>
+              <option value="7">7: Ungu</option>
+              <option value="8">8: Kelabu</option>
+              <option value="9">9: Putih</option>
+            </select>
+            <select id="selBand2" onchange="updateResistorDecoder()" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-white">
+              <option value="0" selected>0: Hitam</option>
+              <option value="1">1: Perang</option>
+              <option value="2">2: Merah</option>
+              <option value="3">3: Jingga</option>
+              <option value="4">4: Kuning</option>
+              <option value="5">5: Hijau</option>
+              <option value="6">6: Biru</option>
+              <option value="7">7: Ungu</option>
+              <option value="8">8: Kelabu</option>
+              <option value="9">9: Putih</option>
+            </select>
+            <select id="selBand3" onchange="updateResistorDecoder()" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-white">
+              <option value="1">×1 Hitam</option>
+              <option value="10">×10 Perang</option>
+              <option value="100" selected>×100 Merah</option>
+              <option value="1000">×1k Jingga</option>
+              <option value="10000">×10k Kuning</option>
+              <option value="100000">×100k Hijau</option>
+              <option value="1000000">×1M Biru</option>
+            </select>
+            <select id="selBand4" onchange="updateResistorDecoder()" class="bg-slate-900 border border-slate-700 rounded p-1.5 text-white">
+              <option value="±5%" selected>±5% Emas</option>
+              <option value="±10%">±10% Perak</option>
+              <option value="±1%">±1% Perang</option>
+              <option value="±2%">±2% Merah</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 1B: AI TECH LAB (AI ASSISTANT, SMART NOTES, QUIZ GEN, FLASHCARDS)
+    ========================================================= -->
+    <section id="view-ailab" class="view-section hidden space-y-5">
+      <div class="gta-panel rounded-lg p-4 border-l-4 border-cyan-400 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-graffiti text-2xl sm:text-3xl text-cyan-300 tracking-wide">LESTER'S AI TECH LAB (T4)</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Tanya AI apa-apa topik elektronik, ringkaskan fail/nota, jana kuiz objektif/subjektif & latih tubi Flashcards Spaced Repetition.</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="switchAiSubTab('assistant')" id="aisub-assistant" class="ai-sub-btn px-3 py-1.5 rounded font-display text-sm bg-cyan-500 text-slate-950 font-bold">1. AI ASSISTANT</button>
+          <button onclick="switchAiSubTab('smartnotes')" id="aisub-smartnotes" class="ai-sub-btn px-3 py-1.5 rounded font-display text-sm bg-slate-800 text-slate-300 hover:text-white">2. SMART NOTES</button>
+          <button onclick="switchAiSubTab('quizgen')" id="aisub-quizgen" class="ai-sub-btn px-3 py-1.5 rounded font-display text-sm bg-slate-800 text-slate-300 hover:text-white">3. QUIZ GENERATOR</button>
+          <button onclick="switchAiSubTab('flashcards')" id="aisub-flashcards" class="ai-sub-btn px-3 py-1.5 rounded font-display text-sm bg-slate-800 text-slate-300 hover:text-white">4. FLASHCARDS</button>
+        </div>
+      </div>
+
+      <!-- SUB 1: AI STUDY ASSISTANT -->
+      <div id="ai-panel-assistant" class="ai-sub-panel grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="gta-panel rounded-lg p-4 space-y-3">
+          <h3 class="font-display text-xl text-cyan-300">TOPIK CEPAT T4</h3>
+          <p class="text-xs text-slate-400">Klik soalan pantas atau taip soalan anda sendiri mengenai Teknologi Elektronik Tingkatan 4:</p>
+          <div class="space-y-2">
+            <button onclick="askQuickAI('Terangkan perbezaan Pincang Hadapan dan Pincang Songsang pada Diod dengan contoh mudah.')" class="w-full text-left p-2.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs text-cyan-200 transition">01. Beza Pincang Hadapan & Songsang Diod?</button>
+            <button onclick="askQuickAI('Bagaimana cara mengira rintangan jumlah bagi litar siri dan selari? Beri satu contoh pengiraan.')" class="w-full text-left p-2.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs text-emerald-200 transition">02. Cara kira Litar Siri vs Selari?</button>
+            <button onclick="askQuickAI('Apakah fungsi 3 kaki Transistor BJT (Base, Collector, Emitter) dan bagaimana ia bertindak sebagai suis?')" class="w-full text-left p-2.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs text-amber-200 transition">03. Fungsi Transistor BJT sebagai suis?</button>
+            <button onclick="askQuickAI('Senaraikan langkah keselamatan ESD dan kegunaan Osiloskop di makmal elektronik.')" class="w-full text-left p-2.5 rounded bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs text-purple-200 transition">04. Keselamatan ESD & Fungsi Osiloskop?</button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 gta-panel rounded-lg flex flex-col h-[430px] overflow-hidden">
+          <div class="p-3 bg-slate-900/90 border-b border-slate-700 flex items-center justify-between">
+            <span class="font-display text-base text-cyan-300">LESTER AI — TUTOR ELEKTRONIK T4</span>
+            <span id="aiAssistantStatus" class="text-[11px] font-mono text-emerald-400">ONLINE</span>
+          </div>
+          <div id="aiAssistantFeed" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm">
+            <div class="bg-slate-900/90 border border-cyan-500/30 rounded-lg p-3 text-slate-200">
+              <span class="font-bold text-cyan-400 block text-xs mb-1">LESTER AI:</span>
+              Selamat datang ke makmal rahsia. Tanya apa sahaja tentang Hukum Ohm, Diod, Penerus, Transistor, atau amali pematerian T4 — aku akan terangkan langkah demi langkah!
+            </div>
+          </div>
+          <form onsubmit="handleAskAI(event)" class="p-3 bg-slate-950 border-t border-slate-800 flex gap-2">
+            <input type="text" id="aiQuestionInput" placeholder="Contoh: Macam mana nak baca kod warna perintang 4 jalur?" class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-400">
+            <button type="submit" id="aiAskBtn" class="px-4 py-2 rounded bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-display text-base font-bold transition">TANYA AI</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- SUB 2: SMART NOTES (UPLOAD PDF/TXT ATAU TAMPAL NOTA) -->
+      <div id="ai-panel-smartnotes" class="ai-sub-panel hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="gta-panel rounded-lg p-4 space-y-3">
+          <h3 class="font-display text-xl text-emerald-300">MUAT NAIK PDF / NOTA MENTAH</h3>
+          <p class="text-xs text-slate-400">Pilih fail nota (.pdf / .txt / .md) atau tampal teks buku teks di bawah untuk diringkaskan oleh AI:</p>
+          <label class="flex flex-col items-center justify-center p-4 border-2 border-dashed border-slate-600 hover:border-emerald-400 rounded-lg cursor-pointer bg-slate-900/60 transition">
+            <span class="text-xs font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 mb-1">PILIH FAIL</span>
+            <span id="uploadedFileName" class="text-xs font-bold text-emerald-300">Klik untuk pilih fail PDF atau TXT</span>
+            <span class="text-[11px] text-slate-400 mt-0.5">Kandungan akan diekstrak secara automatik</span>
+            <input type="file" id="smartNoteFileInput" accept=".pdf,.txt,.md,.csv" onchange="handleSmartNoteFile(event)" class="hidden">
+          </label>
+          <textarea id="rawNoteInput" rows="7" placeholder="Atau tampal nota panjang Teknologi Elektronik anda di sini..." class="w-full bg-slate-900 border border-slate-700 rounded p-3 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-400"></textarea>
+          <div class="flex gap-2">
+            <button onclick="summarizeSmartNotes()" id="summarizeBtn" class="flex-1 py-2.5 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display text-lg font-bold transition">RINGKASKAN ISI PENTING</button>
+            <button onclick="useSummaryForQuiz()" class="px-3 py-2.5 rounded bg-amber-500/20 border border-amber-400 text-amber-300 font-display text-sm hover:bg-amber-500/30 transition">JANA KUIZ</button>
+          </div>
+        </div>
+
+        <div class="gta-panel rounded-lg p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="font-display text-xl text-cyan-300">HASIL RINGKASAN PINTAR AI</h3>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-mono text-emerald-400">+50 XP CASH</span>
+                <button onclick="convertSummaryToFlashcards()" class="px-2.5 py-1 rounded bg-purple-500/20 border border-purple-400 text-purple-300 font-display text-xs hover:bg-purple-500/30 transition">+ FLASHCARDS</button>
+              </div>
+            </div>
+            <div id="smartNoteOutput" class="bg-slate-950/90 border border-slate-800 rounded p-4 min-h-[260px] max-h-[340px] overflow-y-auto text-xs sm:text-sm text-slate-200 whitespace-pre-line leading-relaxed">
+              Ringkasan poin utama, formula penting, dan kata kunci peperiksaan akan dipaparkan di sini selepas anda menekan butang ringkaskan.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 3: AI QUIZ GENERATOR (OBJEKTIF & SUBJEKTIF) -->
+      <div id="ai-panel-quizgen" class="ai-sub-panel hidden space-y-4">
+        <div class="gta-panel rounded-lg p-4 space-y-3">
+          <h3 class="font-display text-xl text-amber-300">PENJANA SOALAN OBJEKTIF & SUBJEKTIF DARI NOTA</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <textarea id="quizGenSourceInput" rows="3" placeholder="Masukkan topik atau tampal nota anda (cth: Penerus gelombang penuh & kapasitor penapis)..." class="md:col-span-2 bg-slate-900 border border-slate-700 rounded p-2.5 text-xs sm:text-sm text-white focus:outline-none focus:border-amber-400"></textarea>
+            <div class="flex flex-col justify-between gap-2">
+              <select id="quizGenTypeSelect" class="bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white">
+                <option value="mixed">Campuran (3 Objektif + 2 Subjektif)</option>
+                <option value="objective">Soalan Objektif Sahaja (4 Soalan)</option>
+                <option value="subjective">Soalan Subjektif & Skema (3 Soalan)</option>
+              </select>
+              <button onclick="generateCustomAIQuiz()" id="genQuizBtn" class="w-full py-2.5 rounded bg-amber-400 hover:bg-amber-300 text-slate-950 font-display text-lg font-bold transition">JANA SOALAN SEKARANG</button>
+            </div>
+          </div>
+        </div>
+        <div id="generatedQuizContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="gta-panel rounded-lg p-4 text-xs sm:text-sm text-slate-400 md:col-span-2 text-center">
+            Masukkan nota atau topik di atas dan tekan <strong>JANA SOALAN SEKARANG</strong> untuk menghasilkan latihan objektif (ABCD) dan subjektif lengkap dengan skema jawapan!
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB 4: FLASHCARDS SPACED REPETITION -->
+      <div id="ai-panel-flashcards" class="ai-sub-panel hidden space-y-4">
+        <div class="gta-panel rounded-lg p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-xl text-purple-300">FLASHCARDS: SPACED REPETITION (SM-2)</h3>
+            <p class="text-xs text-slate-400">Klik kad untuk lihat jawapan, kemudian nilai tahap ingatan anda supaya kad sukar diulang lebih kerap.</p>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">Kad Perlu Ulang: <strong id="fcDueCount">6</strong></span>
+            <button onclick="openAddFlashcardModal()" class="px-3 py-1.5 rounded bg-emerald-500 text-slate-950 font-bold hover:bg-emerald-400 transition">+ KAD BARU</button>
+          </div>
+        </div>
+
+        <div id="addFlashcardBox" class="hidden gta-panel rounded-lg p-4 border border-emerald-500/40 grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="newFcFront" placeholder="Soalan / Istilah (Depan)" class="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-white">
+          <input type="text" id="newFcBack" placeholder="Jawapan / Penerangan (Belakang)" class="bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-white">
+          <button onclick="saveNewFlashcard()" class="px-3 py-2 rounded bg-emerald-500 text-slate-950 font-display text-base font-bold">SIMPAN KAD</button>
+        </div>
+
+        <div class="max-w-2xl mx-auto">
+          <div onclick="flipFlashcard()" id="flashcardBox" class="gta-panel rounded-xl p-6 sm:p-8 min-h-[230px] flex flex-col items-center justify-center text-center cursor-pointer border-2 border-purple-500/40 hover:border-purple-400 transition select-none">
+            <span id="fcSideBadge" class="text-[11px] font-mono uppercase px-2.5 py-0.5 rounded bg-purple-500/20 text-purple-300 mb-3">SOALAN (KLIK UNTUK PUSING)</span>
+            <p id="fcCardText" class="text-lg sm:text-2xl font-bold text-white leading-relaxed">Memuatkan kad imbas...</p>
+            <span id="fcIntervalHint" class="text-[11px] text-slate-400 mt-4 font-mono">Selang Ulangan: Baharu</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 mt-4">
+            <button onclick="rateFlashcard('hard')" class="py-2.5 rounded-lg bg-rose-600/25 border border-rose-500 text-rose-200 font-display text-base hover:bg-rose-600/40 transition">SUKAR (Ulang Segera)</button>
+            <button onclick="rateFlashcard('good')" class="py-2.5 rounded-lg bg-amber-500/25 border border-amber-400 text-amber-200 font-display text-base hover:bg-amber-500/40 transition">SEDERHANA (+1 Hari)</button>
+            <button onclick="rateFlashcard('easy')" class="py-2.5 rounded-lg bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-display text-base hover:bg-emerald-500/40 transition">MUDAH (+4 Hari | +20 XP)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 1C: DASHBOARD STREAK & STUDY PLANNER
+    ========================================================= -->
+    <section id="view-planner" class="view-section hidden space-y-5">
+      <div class="gta-panel rounded-lg p-4 border-l-4 border-orange-400 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-graffiti text-2xl sm:text-3xl text-orange-300 tracking-wide">DASHBOARD PRESTASI & STUDY PLANNER</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Pantau Study Streak harian, tahap penguasaan setiap bab T4, topik lemah, dan jadual tugasan anda.</p>
+        </div>
+        <button onclick="checkInDailyStreak()" id="streakCheckInBtn" class="px-4 py-2 rounded bg-gradient-to-r from-orange-500 to-amber-400 text-slate-950 font-display text-lg font-bold shadow-lg hover:opacity-90 transition">
+          CHECK-IN STREAK HARI INI
+        </button>
+      </div>
+
+      <!-- 4 KAD METRIK UTAMA DASHBOARD -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="gta-panel rounded-lg p-4 border-t-2 border-orange-400">
+          <span class="text-xs text-slate-400 block">STUDY STREAK</span>
+          <div class="text-2xl sm:text-3xl font-graffiti text-orange-400 mt-1"><span id="dashStreakCount">3</span> HARI</div>
+          <span class="text-[11px] text-emerald-400">Rekod terbaik: <span id="dashBestStreak">5</span> hari</span>
+        </div>
+        <div class="gta-panel rounded-lg p-4 border-t-2 border-cyan-400">
+          <span class="text-xs text-slate-400 block">PROGRESS PEMBELAJARAN</span>
+          <div class="text-2xl sm:text-3xl font-graffiti text-cyan-300 mt-1" id="dashOverallProgress">59%</div>
+          <div class="w-full bg-slate-800 h-2 rounded-full mt-1.5 overflow-hidden">
+            <div id="dashOverallBar" class="bg-cyan-400 h-full transition-all" style="width: 59%"></div>
+          </div>
+        </div>
+        <div class="gta-panel rounded-lg p-4 border-t-2 border-rose-400">
+          <span class="text-xs text-slate-400 block">TOPIK BELUM DIKUASAI</span>
+          <div class="text-2xl sm:text-3xl font-graffiti text-rose-400 mt-1" id="dashWeakCount">2 Topik</div>
+          <span class="text-[11px] text-slate-300">Perlu ulang kaji segera</span>
+        </div>
+        <div class="gta-panel rounded-lg p-4 border-t-2 border-emerald-400">
+          <span class="text-xs text-slate-400 block">TUGASAN SELESAI</span>
+          <div class="text-2xl sm:text-3xl font-graffiti text-emerald-400 mt-1" id="dashTaskSummary">1 / 3</div>
+          <span class="text-[11px] text-slate-300">Jadual Minggu Ini</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- KIRI: PENGUASAAN TOPIK & TOPIK BELUM DIKUASAI -->
+        <div class="gta-panel rounded-lg p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display text-xl text-cyan-300">PENGUASAAN TOPIK ELEKTRONIK T4</h3>
+            <span class="text-[11px] text-slate-400">Klik +10% selepas ulang kaji</span>
+          </div>
+          <div id="topicMasteryList" class="space-y-3"></div>
+
+          <div class="p-3 rounded-lg bg-rose-950/40 border border-rose-500/40">
+            <h4 class="font-display text-base text-rose-300 mb-1">FOKUS UTAMA (BELUM DIKUASAI &lt; 60%)</h4>
+            <div id="weakTopicsAlertList" class="text-xs text-slate-200 space-y-1"></div>
+          </div>
+        </div>
+
+        <!-- KANAN: STUDY PLANNER & TUGASAN -->
+        <div class="gta-panel rounded-lg p-4 space-y-3">
+          <h3 class="font-display text-xl text-emerald-300">STUDY PLANNER & SENARAI TUGASAN</h3>
+          <form onsubmit="addPlannerTask(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input type="text" id="plannerTaskTitle" placeholder="Tugasan / Bab ulang kaji..." class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-400" required>
+            <input type="datetime-local" id="plannerTaskDate" class="bg-slate-900 border border-slate-700 rounded px-2 py-2 text-xs text-white">
+            <button type="submit" class="sm:col-span-3 py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display text-base font-bold transition">+ TAMBAH JADUAL BELAJAR</button>
+          </form>
+          <div id="plannerTaskList" class="space-y-2 max-h-[280px] overflow-y-auto pt-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: HEIST QUIZ (KUIZ SOLO & BERSAMA KAWAN)
+    ========================================================= -->
+    <section id="view-quiz" class="view-section hidden space-y-4">
+      <div class="gta-panel rounded-xl p-4 border-l-4 border-amber-400 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-graffiti text-2xl sm:text-3xl text-amber-300 tracking-wide">LOS SANTOS HEIST QUIZ</h2>
+          <p class="text-xs text-slate-300">Jawab soalan Teknologi Elektronik T4 untuk mengumpul duit ($) terbanyak! Boleh dimainkan solo atau serentak dalam Squad Room.</p>
+        </div>
+        <div class="flex items-center gap-3 font-mono text-xs">
+          <span class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700">Soalan: <strong id="quizCounter" class="text-amber-300">1/8</strong></span>
+          <span class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700">Kombo: <strong id="quizCombo" class="text-emerald-400">1x</strong></span>
+        </div>
+      </div>
+
+      <div id="quizActiveBox" class="gta-panel rounded-xl p-5 max-w-3xl mx-auto space-y-4">
+        <div class="flex items-center justify-between">
+          <span id="quizModuleBadge" class="text-xs font-mono px-2.5 py-1 rounded bg-amber-500/20 text-amber-300">Modul 1: Keselamatan</span>
+          <span id="quizRewardTag" class="text-xs font-mono text-emerald-400">Ganjaran: +$150</span>
+        </div>
+        <h3 id="quizQuestionText" class="text-lg sm:text-xl font-bold text-white leading-relaxed">Memuatkan soalan...</h3>
+        <div id="quizOptionsGrid" class="grid grid-cols-1 gap-2.5"></div>
+        <div id="quizFeedbackBox" class="hidden p-3.5 rounded-lg border text-xs sm:text-sm"></div>
+        <div class="flex justify-end">
+          <button id="quizNextBtn" onclick="nextHeistQuestion()" class="hidden px-5 py-2 rounded-lg bg-amber-400 text-slate-950 font-display text-base font-bold hover:bg-amber-300">SOALAN SETERUSNYA</button>
+        </div>
+      </div>
+
+      <div id="quizResultBox" class="hidden gta-panel rounded-xl p-6 max-w-xl mx-auto text-center space-y-4">
+        <div class="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-emerald-500/20 border border-emerald-400 text-emerald-300 font-mono text-xs font-bold">MISSION PASSED</div>
+        <h3 class="font-graffiti text-3xl text-emerald-400">HEIST COMPLETE!</h3>
+        <p id="quizSummaryText" class="text-sm text-slate-200">Anda menjawab 0 daripada 8 soalan dengan betul.</p>
+        <button onclick="restartHeistQuiz()" class="px-5 py-2.5 rounded-lg bg-emerald-500 text-slate-950 font-display text-base font-bold hover:bg-emerald-400">MAIN SEMULA HEIST QUIZ</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: CIRCUIT RUNNER (MINI-GAME ARKED)
+    ========================================================= -->
+    <section id="view-game" class="view-section hidden space-y-4">
+      <div class="gta-panel rounded-xl p-4 border-l-4 border-purple-400 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-graffiti text-2xl sm:text-3xl text-purple-300 tracking-wide">CIRCUIT RUNNER: LA NIGHT DRIVE</h2>
+          <p class="text-xs text-slate-300">Pandu kereta lumba di lebuh raya malam LA! Kutip cip IC (IC) & bateri (BAT) untuk kumpul duit ($), elak hazard ESD dan litar pintas!</p>
+        </div>
+        <div class="flex items-center gap-3 font-mono text-xs">
+          <span class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700">Kelajuan: <strong id="gameSpeedDisplay" class="text-cyan-400">120 KM/J</strong></span>
+          <span class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700">Skor Larian: <strong id="gameScore" class="text-emerald-400">0</strong></span>
+          <span class="px-3 py-1.5 rounded bg-slate-900 border border-slate-700">Rekod: <strong id="gameHighScore" class="text-amber-300">0</strong></span>
+        </div>
+      </div>
+
+      <div class="gta-panel rounded-xl p-4 max-w-2xl mx-auto flex flex-col items-center space-y-3">
+        <div id="circuitCanvasWrap" class="w-full h-[360px] rounded-xl overflow-hidden border-2 border-purple-500/40 bg-slate-950 relative shadow-2xl">
+          <canvas id="circuitCanvas" class="w-full h-full block"></canvas>
+          <div id="gameOverlay" class="absolute inset-0 bg-slate-950/80 flex flex-col items-center justify-center p-4 text-center space-y-3">
+            <h3 class="font-graffiti text-3xl text-orange-400">LA NIGHT TURBO RUNNER</h3>
+            <p class="text-xs text-slate-300 max-w-sm">Guna kekunci <strong>KIRI / KANAN</strong> atau sentuh lorong untuk memandu kereta mengelak hazard ESD dan mengutip komponen elektronik!</p>
+            <button onclick="startCircuitGame()" class="px-6 py-2.5 rounded-lg bg-gradient-to-r from-orange-500 to-emerald-400 text-slate-950 font-display text-lg font-bold shadow-lg hover:opacity-90">
+              HIDUPKAN ENJIN
+            </button>
+          </div>
+        </div>
+
+        <!-- Kawalan Sentuh & Papan Kekunci di luar Canvas -->
+        <div class="flex items-center justify-center gap-4 pt-1">
+          <button onclick="moveRunnerLane(-1)" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-orange-600/40 border border-slate-600 font-display text-lg text-white active:scale-95 transition">&lt; KIRI</button>
+          <button onclick="startCircuitGame()" class="px-4 py-3 rounded-xl bg-emerald-500/20 border border-emerald-400 font-display text-sm text-emerald-300 hover:bg-emerald-500/30">RESTART</button>
+          <button onclick="moveRunnerLane(1)" class="px-6 py-3 rounded-xl bg-slate-800 hover:bg-orange-600/40 border border-slate-600 font-display text-lg text-white active:scale-95 transition">KANAN &gt;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: CREW COMMS (MULTIPLAYER SEBENAR, ID, FRIEND REQUEST, VOICE)
+    ========================================================= -->
+    <section id="view-crew" class="view-section hidden space-y-4">
+      <!-- Bar Profil (Gambar Profil + Nama + ID) & Kod Bilik Squad -->
+      <div class="gta-panel rounded-xl p-4 border-l-4 border-pink-400 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <!-- Tukar Profile Picture -->
+          <div class="flex items-center gap-2">
+            <img id="crewProfilePreview" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/120x120/0f172a/34d399?text=T4'" alt="Avatar" class="w-12 h-12 rounded-full object-cover border-2 border-emerald-400 shrink-0">
+            <div class="flex flex-col gap-1">
+              <label class="px-2.5 py-1 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-display text-[11px] cursor-pointer hover:bg-cyan-500/30 transition text-center">
+                MUAT NAIK FOTO
+                <input type="file" accept="image/*" onchange="handleProfilePhotoUpload(event)" class="hidden">
+              </label>
+              <div class="flex gap-1">
+                <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80')" class="w-5 h-5 rounded-full overflow-hidden border border-slate-500 hover:border-emerald-400" title="Avatar 1"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=70" class="w-full h-full object-cover"></button>
+                <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80')" class="w-5 h-5 rounded-full overflow-hidden border border-slate-500 hover:border-emerald-400" title="Avatar 2"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=70" class="w-full h-full object-cover"></button>
+                <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80')" class="w-5 h-5 rounded-full overflow-hidden border border-slate-500 hover:border-emerald-400" title="Avatar 3"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=70" class="w-full h-full object-cover"></button>
+                <button type="button" onclick="selectPresetAvatar('https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80')" class="w-5 h-5 rounded-full overflow-hidden border border-slate-500 hover:border-emerald-400" title="Avatar 4"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=80&q=70" class="w-full h-full object-cover"></button>
+              </div>
+            </div>
+          </div>
+
+          <input type="text" id="playerNameInput" placeholder="Nama Anda..." class="bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs sm:text-sm text-white w-32 sm:w-40">
+          <button onclick="savePlayerProfile()" class="px-3 py-1.5 rounded bg-emerald-500 text-slate-950 font-display text-xs font-bold hover:bg-emerald-400">SIMPAN</button>
+          <div class="px-2.5 py-1.5 rounded bg-slate-900 border border-cyan-500/40 text-xs font-mono text-cyan-300 flex items-center gap-1.5">
+            <span>ID Anda: <strong id="myPlayerIdText">ID-000000</strong></span>
+            <button onclick="copyMyPlayerId()" title="Salin ID Anda" class="hover:text-white underline text-[10px]">SALIN</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <span class="font-mono text-slate-400">Bilik: <strong id="currentRoomCodeDisplay" class="text-amber-300">ELEK-404</strong></span>
+          <button onclick="copyInviteCode()" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-white font-mono">SALIN KOD</button>
+          <button onclick="copyInviteLink()" class="px-2.5 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 font-mono">SALIN LINK</button>
+          <button onclick="shareToWhatsApp()" class="px-2.5 py-1.5 rounded bg-emerald-600/30 border border-emerald-500 text-emerald-300 font-mono">WHATSAPP</button>
+        </div>
+      </div>
+
+      <!-- Bar Kawalan Bilik & Pertandingan Duit Terbanyak ($) -->
+      <div class="gta-panel rounded-xl p-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <input type="text" id="joinRoomInput" placeholder="Kod bilik (cth: ELEK-888)" class="bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-white uppercase w-40">
+          <button onclick="joinRoomByInput()" class="px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-display text-xs font-bold">MASUK BILIK</button>
+          <button onclick="createNewSquadRoom()" class="px-3 py-1.5 rounded bg-slate-800 text-slate-200 font-display text-xs">+ BILIK BARU</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="broadcastGroupActivity('quiz')" class="px-3 py-1.5 rounded bg-amber-400 text-slate-950 font-display text-xs font-bold hover:bg-amber-300">MULA QUIZ BERSAMA</button>
+          <button onclick="broadcastGroupActivity('game')" class="px-3 py-1.5 rounded bg-purple-500 text-white font-display text-xs font-bold hover:bg-purple-400">MULA GAME BERSAMA</button>
+          <button onclick="declareWealthWinner()" class="px-3 py-1.5 rounded bg-emerald-500 text-slate-950 font-display text-xs font-bold hover:bg-emerald-400">TAMAT SESI & UMUM JUARA</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- KIRI: FRIEND REQUEST, KAWAN & PAPAN KEDUDUKAN DUIT ($) -->
+        <div class="space-y-4">
+          <!-- Kotak Friend Request & Senarai Kawan -->
+          <div class="gta-panel rounded-xl p-4 space-y-3">
+            <h3 class="font-display text-lg text-pink-300">SENARAI KAWAN & FRIEND REQUEST</h3>
+            <div class="flex gap-1.5">
+              <input type="text" id="friendIdInput" oninput="renderFriendSearchSuggestions()" placeholder="Cari Username atau ID (cth: Ali / ID-482910)" class="flex-1 bg-slate-900 border border-slate-700 rounded px-2.5 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-pink-400">
+              <button onclick="sendFriendRequestById()" class="px-3 py-1.5 rounded bg-pink-500 text-slate-950 font-display text-xs font-bold hover:bg-pink-400">+ ADD</button>
+            </div>
+            <div id="friendSearchSuggestions" class="hidden space-y-1 max-h-28 overflow-y-auto bg-slate-950/90 border border-slate-800 rounded-lg p-1.5"></div>
+            <!-- Permintaan Kawan Masuk -->
+            <div id="incomingRequestsBox" class="hidden p-2.5 rounded-lg bg-amber-500/15 border border-amber-400/50 space-y-2">
+              <span class="text-[11px] font-bold text-amber-300 block">PERMINTAAN KAWAN MASUK:</span>
+              <div id="incomingRequestsList" class="space-y-1.5"></div>
+            </div>
+
+            <!-- Senarai Kawan Diterima -->
+            <div>
+              <span class="text-[11px] font-mono text-slate-400 block mb-1">Kawan Anda (<span id="friendsCountLabel">0</span>):</span>
+              <div id="friendsListContainer" class="space-y-1.5 max-h-32 overflow-y-auto text-xs text-slate-300">
+                <p class="text-slate-500 italic">Belum ada kawan ditambah. Kongsi ID anda!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Papan Kedudukan Duit Terbanyak ($) & Ahli Bilik -->
+          <div class="gta-panel rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg text-emerald-300">KEDUDUKAN DUIT SQUAD</h3>
+              <span id="onlineSquadCount" class="text-[11px] font-mono text-emerald-400">1 Online</span>
+            </div>
+            <div id="wealthLeaderboardList" class="space-y-2 max-h-52 overflow-y-auto"></div>
+          </div>
+
+          <!-- Saluran Suara WebRTC -->
+          <div class="gta-panel rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-lg text-cyan-300">WALKIE-TALKIE SUARA</h3>
+              <span id="voiceStatusBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400">OFFLINE</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="joinVoiceBtn" onclick="toggleLiveVoiceChannel()" class="py-2 rounded bg-emerald-500 text-slate-950 font-display text-xs font-bold hover:bg-emerald-400">JOIN VOICE</button>
+              <button id="muteMicBtn" onclick="toggleMicMute()" disabled class="py-2 rounded bg-slate-800 text-slate-500 font-display text-xs cursor-not-allowed">MUTE MIC</button>
+            </div>
+            <div id="remoteAudioContainer" class="hidden"></div>
+          </div>
+        </div>
+
+        <!-- KANAN: SEMBANG SQUAD MASA NYATA (100% TANPA BOT) -->
+        <div class="lg:col-span-2 gta-panel rounded-xl flex flex-col h-[540px] overflow-hidden">
+          <div class="p-3 bg-slate-900/90 border-b border-slate-700 flex items-center justify-between">
+            <span class="font-display text-base text-white">SQUAD CHAT (100% RAKAN SEBENAR)</span>
+            <span id="firebaseSyncStatus" class="text-[11px] font-mono text-emerald-400">MENYAMBUNG...</span>
+          </div>
+
+          <div id="realChatFeed" class="flex-1 p-4 overflow-y-auto space-y-3 text-sm">
+            <div class="text-center text-xs text-slate-400 py-4">
+              Selamat datang ke bilik squad! Kongsi kod bilik atau ID anda kepada kawan sekolah untuk mula berbual, jawab kuiz, dan berlumba bersama.
+            </div>
+          </div>
+
+          <!-- Butang Mesej Pantas -->
+          <div class="px-3 py-2 bg-slate-950/80 border-t border-slate-800 flex gap-1.5 overflow-x-auto">
+            <button onclick="sendQuickChat('Jom mula Heist Quiz sama-sama!')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-amber-300 whitespace-nowrap">Jom Quiz!</button>
+            <button onclick="sendQuickChat('Siapa paling kaya kat Circuit Runner sekarang?')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-purple-300 whitespace-nowrap">Cabar Game!</button>
+            <button onclick="sendQuickChat('Sedia untuk bincang bab Diod & Hukum Ohm!')" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-cyan-300 whitespace-nowrap">Bincang Nota</button>
+          </div>
+
+          <form onsubmit="handleSendRealChat(event)" class="p-3 bg-slate-950 border-t border-slate-800 flex gap-2">
+            <input type="text" id="realChatInput" placeholder="Taip mesej kepada rakan bilik..." class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400">
+            <button type="submit" class="px-4 py-2 rounded bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display text-base font-bold">HANTAR</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       LOS SANTOS GLOBAL RADIO & STUDY PLAYLIST PLAYER (FLOATING)
+  ========================================================= -->
+  <div id="lsRadioWidget" class="fixed bottom-4 right-4 z-40 w-[330px] sm:w-[380px] gta-panel rounded-2xl border-2 border-purple-400/60 shadow-2xl overflow-hidden transition-all duration-300">
+    <!-- Bar Mini Sentiasa Kelihatan -->
+    <div class="p-3 bg-slate-950/85 flex items-center justify-between gap-2 cursor-pointer" onclick="toggleRadioDrawer()">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="radioDiscIcon" class="w-10 h-10 rounded-full bg-gradient-to-tr from-purple-600 via-pink-500 to-amber-400 flex items-center justify-center text-[10px] font-mono font-bold text-slate-950 shrink-0 border-2 border-slate-900 shadow-md">
+          FM
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] font-mono px-1.5 py-0.2 rounded bg-purple-500/25 text-purple-300 uppercase" id="radioStationBadge">LS STUDY FM</span>
+            <span id="radioLiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          </div>
+          <p id="radioNowPlayingTitle" class="text-xs font-bold text-white truncate mt-0.5">Pilih atau Cari Mana-Mana Lagu...</p>
+          <p id="radioNowPlayingArtist" class="text-[10px] text-slate-400 truncate">Klik untuk buka Radio & Carian Lagu Global</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+        <button onclick="prevRadioTrack()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-white flex items-center justify-center" title="Lagu Sebelum">&lt;&lt;</button>
+        <button id="radioPlayPauseBtn" onclick="toggleRadioPlayPause()" class="w-9 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-mono font-bold text-[10px] flex items-center justify-center" title="Main / Jeda">PLAY</button>
+        <button onclick="nextRadioTrack()" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-white flex items-center justify-center" title="Lagu Seterusnya">&gt;&gt;</button>
+        <button onclick="toggleRadioDrawer()" id="radioExpandArrow" class="w-7 h-7 rounded-lg bg-slate-800/80 text-xs font-mono text-purple-300 flex items-center justify-center">+</button>
+      </div>
+    </div>
+
+    <!-- Panel Laci Playlist & Carian Lagu Seluruh Dunia -->
+    <div id="radioDrawerBody" class="hidden p-3.5 bg-slate-950/90 border-t border-slate-800 space-y-3 max-h-[380px] overflow-y-auto">
+      <!-- Stesen Radio Gaya GTA (Lo-Fi & Fokus Belajar) -->
+      <div>
+        <span class="text-[10px] font-mono text-slate-400 uppercase block mb-1.5">Stesen Radio Belajar Los Santos:</span>
+        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+          <button onclick="loadPresetStation('lofi')" class="p-1.5 rounded bg-purple-500/20 border border-purple-400/50 text-purple-200 font-display hover:bg-purple-500/30">BLONDED LO-FI</button>
+          <button onclick="loadPresetStation('westcoast')" class="p-1.5 rounded bg-amber-500/20 border border-amber-400/50 text-amber-200 font-display hover:bg-amber-500/30">WEST COAST</button>
+          <button onclick="loadPresetStation('synth')" class="p-1.5 rounded bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 font-display hover:bg-cyan-500/30">NIGHT DRIVE</button>
+        </div>
+      </div>
+
+      <!-- Carian Semua Lagu Di Dunia (Katalog Muzik Global) -->
+      <form onsubmit="searchGlobalSongs(event)" class="space-y-1.5">
+        <label class="text-[10px] font-mono text-emerald-300 uppercase block">Cari Semua Lagu Dalam Dunia (Artis / Tajuk):</label>
+        <div class="flex gap-1.5">
+          <input type="text" id="globalSongSearchInput" placeholder="Cth: Kendrick Lamar, Siti Nurhaliza, Lo-Fi, Coldplay..." class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-purple-400">
+          <button type="submit" id="globalSongSearchBtn" class="px-3 py-1.5 rounded-lg bg-purple-500 hover:bg-purple-400 text-white font-display text-xs font-bold">CARI</button>
+        </div>
+      </form>
+
+      <!-- Kawalan Kelantangan & Tambah Pautan Lagu Sendiri -->
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="text-[11px] font-mono text-slate-400">VOL:</span>
+        <input type="range" id="radioVolumeSlider" min="0" max="1" step="0.05" value="0.65" oninput="setRadioVolume(this.value)" class="flex-1 accent-purple-400 h-1.5 bg-slate-800 rounded-lg cursor-pointer">
+        <button onclick="toggleCustomTrackForm()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-mono text-cyan-300">+ MP3 URL</button>
+      </div>
+
+      <div id="customTrackFormBox" class="hidden p-2 rounded-lg bg-slate-900 border border-slate-700 space-y-1.5">
+        <input type="text" id="customSongTitle" placeholder="Tajuk Lagu..." class="w-full bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white">
+        <div class="flex gap-1.5">
+          <input type="url" id="customSongUrl" placeholder="https://.../lagu.mp3" class="flex-1 bg-slate-950 border border-slate-700 rounded px-2 py-1 text-xs text-white">
+          <button type="button" onclick="addCustomAudioUrl()" class="px-2.5 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-xs">TAMBAH</button>
+        </div>
+      </div>
+
+      <!-- Senarai Lagu / Playlist Aktif -->
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[10px] font-mono text-slate-400 uppercase">Senarai Main (<span id="playlistCountBadge">0</span> Lagu):</span>
+          <span class="text-[10px] text-slate-500">Klik lagu untuk main</span>
+        </div>
+        <div id="radioPlaylistContainer" class="space-y-1.5 max-h-40 overflow-y-auto pr-1"></div>
+      </div>
+    </div>
+    <audio id="lsAudioElement" crossorigin="anonymous"></audio>
+  </div>
+
+  <!-- =========================================================
+       SKRIP MODUL FIREBASE MULTIPLAYER & LOGIK APLIKASI
+  ========================================================= -->
+  <script>
+    // Pendaftaran awal fungsi global supaya butang sentiasa responsif
+    window.switchTab = function(tabName) {
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      document.querySelectorAll('.gta-tab').forEach(btn => btn.classList.remove('active'));
+      const targetView = document.getElementById(`view-${tabName}`);
+      const targetTab = document.getElementById(`tab-${tabName}`);
+      if (targetView) targetView.classList.remove('hidden');
+      if (targetTab) targetTab.classList.add('active');
+      if (typeof window._onTabChanged === 'function') window._onTabChanged(tabName);
+    };
+  </script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // --- 1. UTILITI ASAS & AUDIO SFX ---
+    window.escapeHTML = function(str) {
+      return String(str || '').replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    };
+
+    window._sfxEnabled = true;
+    window._audioCtx = null;
+
+    function playTone(freq, duration = 0.12, type = 'triangle') {
+      if (!window._sfxEnabled) return;
+      try {
+        if (!window._audioCtx) window._audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = window._audioCtx.createOscillator();
+        const gain = window._audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, window._audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, window._audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(window._audioCtx.destination);
+        osc.start();
+        osc.stop(window._audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    window.toggleSoundFX = function() {
+      window._sfxEnabled = !window._sfxEnabled;
+      const btn = document.getElementById('soundToggleBtn');
+      if (btn) btn.textContent = window._sfxEnabled ? 'SFX ON' : 'SFX OFF';
+    };
+
+    window.toggleLATheme = function() {
+      clearCustomBackground(true);
+      document.body.classList.toggle('la-night');
+      const isNight = document.body.classList.contains('la-night');
+      const btn = document.getElementById('laThemeBtn');
+      if (btn) btn.textContent = isNight ? 'LA NIGHT' : 'LA SUNSET';
+    };
+
+    window.handleCustomBackgroundUpload = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const bgEl = document.getElementById('laRealBg');
+        if (bgEl && ev.target?.result) {
+          bgEl.style.backgroundImage = `url("${ev.target.result}")`;
+          bgEl.style.backgroundPosition = 'center center';
+          document.getElementById('clearCustomBgBtn')?.classList.remove('hidden');
+          showToast('BACKGROUND', 'BG SENDIRI AKTIF', 'Gambar latar belakang pilihan anda telah dipasang!');
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.clearCustomBackground = function(silent = false) {
+      const bgEl = document.getElementById('laRealBg');
+      if (bgEl) {
+        bgEl.style.backgroundImage = '';
+        bgEl.style.backgroundPosition = '';
+      }
+      document.getElementById('clearCustomBgBtn')?.classList.add('hidden');
+      if (!silent) {
+        showToast('BACKGROUND', 'BG ASAL LA DIPULIHKAN', 'Kembali ke pemandangan Los Angeles.');
+      }
+    };
+
+    window.completeMissionCard = function(btn, reward) {
+      if (btn.dataset.done) return;
+      btn.dataset.done = '1';
+      btn.textContent = 'SELESAI';
+      btn.classList.replace('bg-emerald-500', 'bg-slate-700');
+      btn.classList.replace('bg-cyan-500', 'bg-slate-700');
+      btn.classList.replace('bg-amber-400', 'bg-slate-700');
+      btn.classList.add('text-slate-300');
+      missionProgressPct = Math.min(100, missionProgressPct + 25);
+      addCash(reward, 'Misi Selesai');
+      showToast('CASH', `+$${reward} XP!`, 'Misi pembelajaran selesai!');
+    };
+
+    window.runOhmCalc = function() {
+      const vEl = document.getElementById('calcV');
+      const iEl = document.getElementById('calcI');
+      const rEl = document.getElementById('calcR');
+      let v = parseFloat(vEl.value);
+      let i = parseFloat(iEl.value);
+      let r = parseFloat(rEl.value);
+
+      const count = [!isNaN(v), !isNaN(i), !isNaN(r)].filter(Boolean).length;
+      if (count < 2) {
+        showToast('AMARAN', 'INPUT TIDAK LENGKAP', 'Masukkan sekurang-kurangnya 2 nilai (V, I, atau R).');
+        return;
+      }
+      if (isNaN(v)) {
+        v = i * r;
+        vEl.value = v.toFixed(2);
+      } else if (isNaN(i)) {
+        if (r === 0) return;
+        i = v / r;
+        iEl.value = i.toFixed(3);
+      } else if (isNaN(r)) {
+        if (i === 0) return;
+        r = v / i;
+        rEl.value = r.toFixed(2);
+      }
+      const power = (v * i).toFixed(2);
+      document.getElementById('ohmPowerBadge').textContent = `Kuasa (P): ${power} W`;
+      playTone(520, 0.1);
+    };
+
+    window.clearOhmCalc = function() {
+      document.getElementById('calcV').value = '';
+      document.getElementById('calcI').value = '';
+      document.getElementById('calcR').value = '';
+      document.getElementById('ohmPowerBadge').textContent = 'Kuasa (P): 0.00 W';
+    };
+
+    const resistorColors = {
+      '0': '#000000', '1': '#78350f', '2': '#dc2626', '3': '#f97316',
+      '4': '#eab308', '5': '#16a34a', '6': '#2563eb', '7': '#9333ea',
+      '8': '#64748b', '9': '#f8fafc', '10': '#78350f', '100': '#dc2626',
+      '1000': '#f97316', '10000': '#eab308', '100000': '#16a34a', '1000000': '#2563eb',
+      '±5%': '#facc15', '±10%': '#cbd5e1', '±1%': '#78350f', '±2%': '#dc2626'
+    };
+
+    window.updateResistorDecoder = function() {
+      const b1 = document.getElementById('selBand1').value;
+      const b2 = document.getElementById('selBand2').value;
+      const b3 = parseFloat(document.getElementById('selBand3').value);
+      const b4 = document.getElementById('selBand4').value;
+
+      document.getElementById('rBand1').style.backgroundColor = resistorColors[b1];
+      document.getElementById('rBand2').style.backgroundColor = resistorColors[b2];
+      document.getElementById('rBand3').style.backgroundColor = resistorColors[String(b3)];
+      document.getElementById('rBand4').style.backgroundColor = resistorColors[b4];
+
+      const ohms = parseInt(`${b1}${b2}`, 10) * b3;
+      let label = `${ohms} Ω`;
+      if (ohms >= 1000000) label = `${(ohms / 1000000).toFixed(1)} MΩ`;
+      else if (ohms >= 1000) label = `${(ohms / 1000).toFixed(1)} kΩ`;
+      document.getElementById('resistorValueBadge').textContent = `${label} ${b4}`;
+    };
+
+    // --- 4. HEIST QUIZ ---
+    const heistQuestions = [
+      { mod: 'Modul 1: Keselamatan & LJM', q: 'Apakah badan yang mendaftar dan mengawal selia jurutera di Malaysia?', opts: ['Suruhanjaya Tenaga', 'Lembaga Jurutera Malaysia (LJM)', 'SIRIM', 'JKR'], ans: 1, exp: 'LJM (BEM) mendaftar jurutera siswazah dan jurutera profesional (Ir.).' },
+      { mod: 'Modul 1: Keselamatan ESD', q: 'Apakah fungsi utama gelang tangan anti-statik (anti-static wrist strap)?', opts: ['Mengukur voltan AC', 'Menyahcas elektrik statik tubuh ke bumi', 'Memanaskan timah pateri', 'Menebat arus 240V'], ans: 1, exp: 'Gelang anti-statik mengelakkan cas ESD daripada merosakkan komponen IC.' },
+      { mod: 'Modul 2: Hukum Ohm', q: 'Sebuah perintang 30 Ω disambung kepada bekalan 12 V. Berapakah arus yang mengalir?', opts: ['360 A', '2.5 A', '0.4 A', '18 A'], ans: 2, exp: 'I = V / R = 12 V / 30 Ω = 0.4 A.' },
+      { mod: 'Modul 2: Litar Selari', q: 'Manakah ciri litar selari yang tepat?', opts: ['Arus sama di semua cabang', 'Voltan sama di semua cabang', 'Semua lampu padam jika satu terbakar', 'RT = R1 + R2'], ans: 1, exp: 'Dalam litar selari, voltan merentasi setiap cabang adalah sama (VT = V1 = V2).' },
+      { mod: 'Modul 3: Diod Simpang P-N', q: 'Bagaimanakah diod simpang P-N dipincang hadapan?', opts: ['Anod (+) ke negatif, Katod (-) ke positif', 'Anod (+) ke positif, Katod (-) ke negatif', 'Kedua-dua kaki ke bumi', 'Tidak disambung bekalan'], ans: 1, exp: 'Pincang hadapan menyambung Anod (+) ke positif dan Katod (-) ke negatif.' },
+      { mod: 'Modul 3: Bekalan Kuasa AT', q: 'Apakah fungsi litar penerus (rectifier)?', opts: ['Menukar AT kepada AU', 'Menukar AU kepada AT', 'Menguatkan isyarat audio', 'Menjana gelombang sinus'], ans: 1, exp: 'Penerus menggunakan diod untuk menukarkan Arus Ulang-Alik (AU) kepada Arus Terus (AT).' },
+      { mod: 'Modul 4: Transistor BJT', q: 'Namakan tiga kaki bagi komponen Transistor BJT.', opts: ['Anod, Katod, Gate', 'Base, Collector, Emitter', 'Source, Drain, Gate', 'Live, Neutral, Earth'], ans: 1, exp: 'Transistor BJT mempunyai kaki Base, Collector dan Emitter.' },
+      { mod: 'Modul 4: Alatan Ujian', q: 'Alat ujian manakah yang memaparkan bentuk gelombang isyarat elektrik?', opts: ['Multimeter', 'Osiloskop', 'Meter Watt', 'Penguji Penebatan'], ans: 1, exp: 'Osiloskop memaparkan bentuk gelombang voltan melawan masa pada skrin.' }
+    ];
+    let heistIdx = 0;
+    let heistScore = 0;
+    let heistCombo = 1;
+    let heistLocked = false;
+
+    function renderHeistQuestion() {
+      heistLocked = false;
+      const item = heistQuestions[heistIdx];
+      document.getElementById('quizCounter').textContent = `${heistIdx + 1}/${heistQuestions.length}`;
+      document.getElementById('quizCombo').textContent = `${heistCombo}x`;
+      document.getElementById('quizModuleBadge').textContent = item.mod;
+      document.getElementById('quizRewardTag').textContent = `Ganjaran: +$${150 * heistCombo}`;
+      document.getElementById('quizQuestionText').textContent = item.q;
+      document.getElementById('quizFeedbackBox').classList.add('hidden');
+      document.getElementById('quizNextBtn').classList.add('hidden');
+
+      const grid = document.getElementById('quizOptionsGrid');
+      grid.innerHTML = item.opts.map((opt, idx) => `
+        <button onclick="answerHeistQuiz(${idx}, this)" class="w-full text-left p-3.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700 text-xs sm:text-sm text-slate-200 transition flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-slate-800 flex items-center justify-center font-mono font-bold text-amber-300 shrink-0">${String.fromCharCode(65 + idx)}</span>
+          <span>${escapeHTML(opt)}</span>
+        </button>`).join('');
+    }
+
+    window.answerHeistQuiz = function(chosenIdx, btn) {
+      if (heistLocked) return;
+      heistLocked = true;
+      const item = heistQuestions[heistIdx];
+      const fb = document.getElementById('quizFeedbackBox');
+      const allBtns = document.getElementById('quizOptionsGrid').children;
+
+      if (chosenIdx === item.ans) {
+        const gain = 150 * heistCombo;
+        heistScore++;
+        heistCombo++;
+        btn.classList.add('border-emerald-400', 'bg-emerald-500/20', 'text-white');
+        fb.className = 'p-3.5 rounded-lg border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 text-xs sm:text-sm';
+        fb.innerHTML = `<strong>TEPAT! (+$${gain})</strong><br>${escapeHTML(item.exp)}`;
+        addCash(gain, 'Heist Quiz');
+      } else {
+        heistCombo = 1;
+        btn.classList.add('border-rose-500', 'bg-rose-500/25', 'text-white');
+        if (allBtns[item.ans]) allBtns[item.ans].classList.add('border-emerald-400', 'bg-emerald-500/15');
+        fb.className = 'p-3.5 rounded-lg border border-rose-500/40 bg-rose-500/15 text-rose-200 text-xs sm:text-sm';
+        fb.innerHTML = `<strong>SALAH!</strong><br>${escapeHTML(item.exp)}`;
+        triggerGTAWasted('HEIST GAGAL • JAWAPAN SALAH!');
+      }
+      fb.classList.remove('hidden');
+      document.getElementById('quizNextBtn').classList.remove('hidden');
+    };
+
+    window.nextHeistQuestion = function() {
+      heistIdx++;
+      if (heistIdx < heistQuestions.length) {
+        renderHeistQuestion();
+      } else {
+        document.getElementById('quizActiveBox').classList.add('hidden');
+        document.getElementById('quizResultBox').classList.remove('hidden');
+        document.getElementById('quizSummaryText').textContent = `Anda menjawab ${heistScore} daripada ${heistQuestions.length} soalan dengan betul!`;
+      }
+    };
+
+    window.restartHeistQuiz = function() {
+      heistIdx = 0;
+      heistScore = 0;
+      heistCombo = 1;
+      document.getElementById('quizResultBox').classList.add('hidden');
+      document.getElementById('quizActiveBox').classList.remove('hidden');
+      renderHeistQuestion();
+    };
+
+    // --- 6. CIRCUIT RUNNER MINI-GAME (REALISTIC HIGHWAY) ---
+    const canvas = document.getElementById('circuitCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let runnerRunning = false;
+    let runnerLane = 1; // 0, 1, 2
+    let runnerVisualX = 0;
+    let runnerTilt = 0;
+    let runnerScore = 0;
+    let runnerHighScore = 0;
+    let runnerItems = [];
+    let runnerParticles = [];
+    let runnerAnimId = null;
+    let runnerSpawnTick = 0;
+    let roadScrollOffset = 0;
+    let nitroFlashTimer = 0;
+
+    function resizeCircuitCanvas() {
+      const wrap = document.getElementById('circuitCanvasWrap');
+      if (!canvas || !wrap) return;
+      canvas.width = wrap.clientWidth || 600;
+      canvas.height = wrap.clientHeight || 360;
+      if (!runnerRunning) {
+        runnerVisualX = (canvas.width / 2);
+      }
+    }
+    window.addEventListener('resize', resizeCircuitCanvas);
+
+    if (canvas) {
+      canvas.addEventListener('click', (e) => {
+        if (!runnerRunning) return;
+        const rect = canvas.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const mid = rect.width / 2;
+        if (clickX < mid - 30) moveRunnerLane(-1);
+        else if (clickX > mid + 30) moveRunnerLane(1);
+      });
+    }
+
+    window.moveRunnerLane = function(dir) {
+      const prevLane = runnerLane;
+      runnerLane = Math.max(0, Math.min(2, runnerLane + dir));
+      if (runnerLane !== prevLane) {
+        runnerTilt = dir * 0.24;
+        nitroFlashTimer = 14;
+        playTone(320, 0.08, 'sawtooth');
+        setTimeout(() => playTone(560, 0.09, 'triangle'), 45);
+      }
+    };
+
+    window.addEventListener('keydown', (e) => {
+      if (currentTabName !== 'game' || !runnerRunning) return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveRunnerLane(-1);
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveRunnerLane(1);
+    });
+
+    window.startCircuitGame = function() {
+      resizeCircuitCanvas();
+      runnerRunning = true;
+      runnerLane = 1;
+      runnerVisualX = canvas.width / 2;
+      runnerTilt = 0;
+      runnerScore = 0;
+      runnerItems = [];
+      runnerParticles = [];
+      runnerSpawnTick = 0;
+      roadScrollOffset = 0;
+      nitroFlashTimer = 18;
+      document.getElementById('gameScore').textContent = '0';
+      const spdEl = document.getElementById('gameSpeedDisplay');
+      if (spdEl) spdEl.textContent = '120 KM/J';
+      document.getElementById('gameOverlay')?.classList.add('hidden');
+      if (runnerAnimId) cancelAnimationFrame(runnerAnimId);
+      loopCircuitRunner();
+    };
+
+    function spawnSparkParticles(x, y, color, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 4.5;
+        runnerParticles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1.0,
+          color,
+          size: 2 + Math.random() * 3
+        });
+      }
+    }
+
+    function drawStreetRacerCar(ctx, cx, cy, tilt, speedRatio) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(tilt);
+
+      const w = 54;
+      const h = 98;
+
+      const headGrad = ctx.createLinearGradient(0, -h * 0.45, 0, -h * 1.85);
+      headGrad.addColorStop(0, 'rgba(224, 242, 254, 0.42)');
+      headGrad.addColorStop(1, 'rgba(224, 242, 254, 0)');
+      ctx.fillStyle = headGrad;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.36, -h * 0.44);
+      ctx.lineTo(-w * 0.85, -h * 1.85);
+      ctx.lineTo(-w * 0.08, -h * 1.85);
+      ctx.lineTo(-w * 0.14, -h * 0.44);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(w * 0.36, -h * 0.44);
+      ctx.lineTo(w * 0.85, -h * 1.85);
+      ctx.lineTo(w * 0.08, -h * 1.85);
+      ctx.lineTo(w * 0.14, -h * 0.44);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.88)';
+      ctx.shadowBlur = 16;
+      ctx.shadowOffsetY = 8;
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.85)';
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.54, -h * 0.48, w * 1.08, h * 0.98, 16);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-w * 0.56, -h * 0.33, 6, 20);
+      ctx.fillRect(w * 0.56 - 6, -h * 0.33, 6, 20);
+      ctx.fillRect(-w * 0.58, h * 0.14, 7, 22);
+      ctx.fillRect(w * 0.58 - 7, h * 0.14, 7, 22);
+
+      const bodyGrad = ctx.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+      bodyGrad.addColorStop(0, '#fb923c');
+      bodyGrad.addColorStop(0.35, '#f97316');
+      bodyGrad.addColorStop(0.75, '#ea580c');
+      bodyGrad.addColorStop(1, '#9a3412');
+
+      ctx.fillStyle = bodyGrad;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.34, -h * 0.49);
+      ctx.quadraticCurveTo(0, -h * 0.53, w * 0.34, -h * 0.49);
+      ctx.quadraticCurveTo(w * 0.53, -h * 0.32, w * 0.50, -h * 0.05);
+      ctx.quadraticCurveTo(w * 0.55, h * 0.22, w * 0.44, h * 0.47);
+      ctx.quadraticCurveTo(0, h * 0.51, -w * 0.44, h * 0.47);
+      ctx.quadraticCurveTo(-w * 0.55, h * 0.22, -w * 0.50, -h * 0.05);
+      ctx.quadraticCurveTo(-w * 0.53, -h * 0.32, -w * 0.34, -h * 0.49);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#fdba74';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(124, 45, 18, 0.35)';
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.24, -h * 0.40, w * 0.48, h * 0.22, 6);
+      ctx.fill();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(-w * 0.16, -h * 0.33, 7, 9);
+      ctx.fillRect(w * 0.16 - 7, -h * 0.33, 7, 9);
+
+      const glassGrad = ctx.createLinearGradient(0, -h * 0.18, 0, h * 0.30);
+      glassGrad.addColorStop(0, '#0f172a');
+      glassGrad.addColorStop(0.5, '#1e293b');
+      glassGrad.addColorStop(1, '#020617');
+      ctx.fillStyle = glassGrad;
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.34, -h * 0.16, w * 0.68, h * 0.45, 10);
+      ctx.fill();
+
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.28, -h * 0.03, w * 0.56, h * 0.18, 5);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.24, -h * 0.12);
+      ctx.lineTo(w * 0.18, -h * 0.07);
+      ctx.stroke();
+
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(-w * 0.56, -h * 0.13, 6, 4);
+      ctx.fillRect(w * 0.50, -h * 0.13, 6, 4);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(-w * 0.42, h * 0.31, 4, 8);
+      ctx.fillRect(w * 0.38, h * 0.31, 4, 8);
+
+      const wingGrad = ctx.createLinearGradient(-w * 0.52, 0, w * 0.52, 0);
+      wingGrad.addColorStop(0, '#9a3412');
+      wingGrad.addColorStop(0.5, '#fb923c');
+      wingGrad.addColorStop(1, '#9a3412');
+      ctx.fillStyle = wingGrad;
+      ctx.beginPath();
+      ctx.roundRect(-w * 0.52, h * 0.34, w * 1.04, 7, 3);
+      ctx.fill();
+      ctx.strokeStyle = '#090d16';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(-w * 0.40, h * 0.43, w * 0.80, 5);
+      const tailPositions = [-w * 0.31, -w * 0.18, w * 0.18, w * 0.31];
+      tailPositions.forEach(tx => {
+        ctx.fillStyle = '#ef4444';
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(tx, h * 0.455, 2.7, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillRect(w * 0.22, h * 0.47, 6, 4);
+      if (nitroFlashTimer > 0 || speedRatio > 0.35) {
+        const flameLen = nitroFlashTimer > 0 ? (14 + Math.random() * 10) : (6 + Math.random() * 6);
+        const flameGrad = ctx.createLinearGradient(0, h * 0.50, 0, h * 0.50 + flameLen);
+        flameGrad.addColorStop(0, '#ffffff');
+        flameGrad.addColorStop(0.4, '#38bdf8');
+        flameGrad.addColorStop(1, 'rgba(59, 130, 246, 0)');
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.21, h * 0.50);
+        ctx.lineTo(w * 0.25, h * 0.50 + flameLen);
+        ctx.lineTo(w * 0.29, h * 0.50);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      ctx.restore();
+    }
+
+    // Lukis ikon komponen elektronik / hazard tanpa emoji
+    function drawRunnerItemBadge(ctx, ix, iy, isHazard, subtype) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ix, iy, 19, 0, Math.PI * 2);
+      ctx.fillStyle = isHazard ? 'rgba(225, 29, 72, 0.28)' : 'rgba(16, 185, 129, 0.28)';
+      ctx.fill();
+      ctx.strokeStyle = isHazard ? '#fb7185' : '#34d399';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = isHazard ? '#fecdd3' : '#d1fae5';
+      ctx.font = 'bold 11px "Chakra Petch", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(subtype, ix, iy);
+      ctx.restore();
+    }
+
+    function loopCircuitRunner() {
+      if (!runnerRunning || !ctx) return;
+      const w = canvas.width;
+      const h = canvas.height;
+      const currentSpeed = 5.4 + Math.min(6.5, runnerScore / 130);
+      const speedRatio = Math.min(1, (currentSpeed - 5.4) / 6.5);
+      const kmh = Math.round(120 + speedRatio * 185);
+      const spdEl = document.getElementById('gameSpeedDisplay');
+      if (spdEl) spdEl.textContent = `${kmh} KM/J`;
+
+      if (nitroFlashTimer > 0) nitroFlashTimer--;
+      roadScrollOffset = (roadScrollOffset + currentSpeed * 1.4) % 80;
+
+      ctx.fillStyle = '#03060d';
+      ctx.fillRect(0, 0, w, h);
+
+      const roadMargin = Math.max(36, w * 0.13);
+      const roadLeft = roadMargin;
+      const roadWidth = w - roadMargin * 2;
+      const laneW = roadWidth / 3;
+
+      for (let y = -80 + roadScrollOffset; y < h + 80; y += 80) {
+        const glowL = ctx.createRadialGradient(roadLeft - 14, y, 2, roadLeft - 14, y, 26);
+        glowL.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
+        glowL.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = glowL;
+        ctx.beginPath();
+        ctx.arc(roadLeft - 14, y, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        const glowR = ctx.createRadialGradient(roadLeft + roadWidth + 14, y, 2, roadLeft + roadWidth + 14, y, 26);
+        glowR.addColorStop(0, 'rgba(251, 191, 36, 0.75)');
+        glowR.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx.fillStyle = glowR;
+        ctx.beginPath();
+        ctx.arc(roadLeft + roadWidth + 14, y, 26, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const roadGrad = ctx.createLinearGradient(roadLeft, 0, roadLeft + roadWidth, 0);
+      roadGrad.addColorStop(0, '#0f172a');
+      roadGrad.addColorStop(0.5, '#1e293b');
+      roadGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(roadLeft, 0, roadWidth, h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = roadLeft + 18; x < roadLeft + roadWidth; x += 28) {
+        ctx.beginPath();
+        ctx.moveTo(x, (roadScrollOffset * 1.7) % h);
+        ctx.lineTo(x, ((roadScrollOffset * 1.7) % h) + 24);
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(roadLeft - 4, 0, 4, h);
+      ctx.fillRect(roadLeft + roadWidth, 0, 4, h);
+
+      ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
+      ctx.setLineDash([28, 24]);
+      ctx.lineDashOffset = -roadScrollOffset * 1.3;
+      ctx.lineWidth = 3;
+      for (let i = 1; i < 3; i++) {
+        ctx.beginPath();
+        ctx.moveTo(roadLeft + laneW * i, 0);
+        ctx.lineTo(roadLeft + laneW * i, h);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]);
+
+      runnerSpawnTick++;
+      const spawnInterval = Math.max(22, 36 - Math.floor(runnerScore / 150));
+      if (runnerSpawnTick % spawnInterval === 0) {
+        const lane = Math.floor(Math.random() * 3);
+        const isHazard = Math.random() < 0.36;
+        runnerItems.push({
+          lane,
+          y: -35,
+          type: isHazard ? 'hazard' : 'chip',
+          label: isHazard ? (Math.random() < 0.5 ? 'ESD' : 'SHORT') : (Math.random() < 0.5 ? '+IC' : '+5V'),
+          speed: currentSpeed
+        });
+      }
+
+      const targetCarX = roadLeft + laneW * runnerLane + laneW / 2;
+      runnerVisualX += (targetCarX - runnerVisualX) * 0.24;
+      runnerTilt *= 0.84;
+      const carY = h - 66;
+
+      drawStreetRacerCar(ctx, runnerVisualX, carY, runnerTilt, speedRatio);
+
+      for (let i = runnerItems.length - 1; i >= 0; i--) {
+        const it = runnerItems[i];
+        it.y += it.speed;
+        const ix = roadLeft + laneW * it.lane + laneW / 2;
+
+        drawRunnerItemBadge(ctx, ix, it.y, it.type === 'hazard', it.label);
+
+        if (Math.abs(ix - runnerVisualX) < 34 && Math.abs(it.y - carY) < 42) {
+          if (it.type === 'chip') {
+            runnerScore += 25;
+            document.getElementById('gameScore').textContent = runnerScore;
+            spawnSparkParticles(ix, it.y, '#34d399', 14);
+            addCash(25, 'Circuit Runner');
+            runnerItems.splice(i, 1);
+          } else {
+            runnerRunning = false;
+            spawnSparkParticles(runnerVisualX, carY, '#fb7185', 28);
+            triggerGTAWasted('ESD SHORT CIRCUIT • KERETA MELETUP!');
+            if (runnerScore > runnerHighScore) {
+              runnerHighScore = runnerScore;
+              document.getElementById('gameHighScore').textContent = runnerHighScore;
+            }
+            const ov = document.getElementById('gameOverlay');
+            if (ov) {
+              ov.classList.remove('hidden');
+              ov.innerHTML = `
+                <h3 class="font-graffiti text-3xl text-rose-400">ESD SHORT CIRCUIT!</h3>
+                <p class="text-sm text-white">Skor Larian: <strong>${runnerScore}</strong> (+$${runnerScore} XP)</p>
+                <button onclick="startCircuitGame()" class="px-6 py-2.5 rounded-lg bg-gradient-to-r from-orange-500 to-emerald-400 text-slate-950 font-display text-lg font-bold">PANDU LAGI</button>`;
+            }
+            return;
+          }
+        } else if (it.y > h + 45) {
+          runnerItems.splice(i, 1);
+        }
+      }
+
+      for (let p = runnerParticles.length - 1; p >= 0; p--) {
+        const pt = runnerParticles[p];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.life -= 0.05;
+        if (pt.life <= 0) {
+          runnerParticles.splice(p, 1);
+          continue;
+        }
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      runnerAnimId = requestAnimationFrame(loopCircuitRunner);
+    }
+
+    // --- 7. FIREBASE MULTIPLAYER SEBENAR, FRIEND REQUEST & WEBRTC VOICE ---
+    const appId = typeof __app_id !== 'undefined' ? __app_id : (window.SARDEP_FIREBASE_APP_ID || 'gta-elektronik-t4');
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubChat = null;
+    let unsubMembers = null;
+    let unsubSignals = null;
+    let unsubFriendReqs = null;
+    let unsubFriends = null;
+    let unsubDirectory = null;
+    let knownIncomingReqIds = new Set();
+    let acceptedFriendsMap = {};
+    let knownPlayersDirectory = {};
+    async function initCloudMultiplayer() {
+      try {
+        const injectedConfig = typeof __firebase_config !== 'undefined' && __firebase_config
+          ? JSON.parse(__firebase_config)
+          : window.SARDEP_FIREBASE_CONFIG;
+        if (!injectedConfig || !injectedConfig.apiKey || !injectedConfig.projectId) {
+          document.getElementById('firebaseSyncStatus').textContent = 'MULTIPLAYER BELUM DIKONFIGURASI';
+          return;
+        }
+        const firebaseConfig = injectedConfig;
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        onAuthStateChanged(auth, (user) => {
+          if (!user) return;
+          currentUser = user;
+          const uidTail = user.uid.replace(/[^a-zA-Z0-9]/g, '').slice(-6).toUpperCase();
+          myPlayerId = `ID-${uidTail.padEnd(6, '7')}`;
+          updateHUD();
+
+          document.getElementById('firebaseSyncStatus').textContent = 'LIVE SYNC AKTIF';
+          listenGlobalFriendSystem();
+          connectToSquadRoom(currentRoomCode);
+        });
+      } catch (err) {
+        document.getElementById('firebaseSyncStatus').textContent = 'OFFLINE';
+      }
+    }
+
+    function normalizeId(raw) {
+      let clean = String(raw || '').trim().toUpperCase().replace(/\s+/g, '');
+      if (clean && !clean.startsWith('ID-')) clean = 'ID-' + clean;
+      return clean;
+    }
+
+    function listenGlobalFriendSystem() {
+      if (!db || !currentUser) return;
+      if (unsubFriendReqs) unsubFriendReqs();
+      if (unsubFriends) unsubFriends();
+      if (unsubDirectory) unsubDirectory();
+
+      const dirCol = collection(db, 'artifacts', appId, 'public', 'data', 'players_directory');
+      unsubDirectory = onSnapshot(dirCol, (snap) => {
+        knownPlayersDirectory = {};
+        snap.forEach(d => {
+          const p = d.data();
+          const normId = normalizeId(p.playerId);
+          if (normId && normId !== normalizeId(myPlayerId)) {
+            knownPlayersDirectory[normId] = {
+              playerId: normId,
+              name: p.name || 'Pelajar T4',
+              avatar: p.avatar || ''
+            };
+          }
+        });
+        renderFriendSearchSuggestions();
+      }, () => {});
+    window.renderFriendSearchSuggestions = function() {
+      const box = document.getElementById('friendSearchSuggestions');
+      const rawQuery = (document.getElementById('friendIdInput')?.value || '').trim().toLowerCase();
+      if (!box) return;
+      if (!rawQuery) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const matches = Object.values(knownPlayersDirectory).filter(p =>
+        p.name.toLowerCase().includes(rawQuery) || p.playerId.toLowerCase().includes(rawQuery)
+      );
+
+      if (!matches.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = matches.slice(0, 6).map(p => {
+        const alreadyFriend = Boolean(acceptedFriendsMap[p.playerId]);
+        return `
+          <div class="flex items-center justify-between px-2 py-1 rounded bg-slate-900 hover:bg-slate-800 text-xs">
+            <div class="truncate pr-2">
+              <strong class="text-white">${escapeHTML(p.name)}</strong>
+              <span class="font-mono text-[10px] text-cyan-300 ml-1">${escapeHTML(p.playerId)}</span>
+            </div>
+            ${alreadyFriend
+              ? '<span class="text-[10px] font-mono text-emerald-400">KAWAN</span>'
+              : `<button onclick="sendFriendRequestById('${escapeHTML(p.playerId)}')" class="px-2 py-0.5 rounded bg-pink-500 text-slate-950 font-bold text-[10px]">ADD</button>`
+            }
+          </div>`;
+      }).join('');
+    };
+
+    window.sendFriendRequestById = async function(targetIdOverride = null) {
+      if (!db || !currentUser) {
+        showToast('OFFLINE', 'OFFLINE', 'Sambungan pelayan diperlukan untuk menghantar Friend Request.');
+        return;
+      }
+      const rawInput = targetIdOverride || document.getElementById('friendIdInput')?.value || '';
+      const trimmed = rawInput.trim();
+      if (!trimmed) {
+        showToast('RALAT', 'INPUT KOSONG', 'Masukkan Username atau Nombor ID rakan.');
+        return;
+      }
+
+      let targetId = normalizeId(trimmed);
+      if (!knownPlayersDirectory[targetId]) {
+        const matchedByName = Object.values(knownPlayersDirectory).find(
+          p => p.name.toLowerCase() === trimmed.toLowerCase() || p.name.toLowerCase().includes(trimmed.toLowerCase())
+        );
+        if (matchedByName) {
+          targetId = matchedByName.playerId;
+        }
+      }
+
+      if (!targetId || targetId === myPlayerId) {
+        showToast('RALAT', 'ID / USERNAME TIDAK SAH', 'Masukkan Username atau Nombor ID rakan yang sah (bukan ID sendiri).');
+        return;
+      }
+      if (acceptedFriendsMap[targetId]) {
+        showToast('INFO', 'SUDAH BERKAWAN', `${knownPlayersDirectory[targetId]?.name || targetId} sudah ada dalam senarai kawan anda.`);
+        return;
+      }
+      const reqCol = collection(db, 'artifacts', appId, 'public', 'data', 'friend_requests');
+      await addDoc(reqCol, {
+        fromUid: currentUser.uid,
+        fromPlayerId: myPlayerId,
+        fromName: playerName,
+        toPlayerId: targetId,
+        status: 'pending',
+        createdAt: Date.now()
+      });
+      if (!targetIdOverride && document.getElementById('friendIdInput')) {
+        document.getElementById('friendIdInput').value = '';
+        document.getElementById('friendSearchSuggestions')?.classList.add('hidden');
+      }
+      showToast('SENT', 'REQUEST DIHANTAR', `Permintaan kawan dihantar kepada ${knownPlayersDirectory[targetId]?.name || targetId} (${targetId})!`);
+    };
+
+    window.respondFriendRequest = async function(reqDocId, fromPlayerId, fromName, accept) {
+      if (!db || !currentUser) return;
+      const reqRef = doc(db, 'artifacts', appId, 'public', 'data', 'friend_requests', reqDocId);
+      await updateDoc(reqRef, { status: accept ? 'accepted' : 'rejected' });
+      if (accept) {
+        const friendsCol = collection(db, 'artifacts', appId, 'public', 'data', 'friendships');
+        await addDoc(friendsCol, {
+          pair: [myPlayerId, fromPlayerId],
+          names: { [myPlayerId]: playerName, [fromPlayerId]: fromName },
+          createdAt: Date.now()
+        });
+        showToast('CREW', 'KAWAN BARU!', `Anda dan ${fromName} kini berkawan!`);
+      }
+    };
+
+    function listenGlobalFriendSystem() {
+      if (!db || !currentUser) return;
+      if (unsubFriendReqs) unsubFriendReqs();
+      if (unsubFriends) unsubFriends();
+      if (unsubDirectory) unsubDirectory();
+
+      const dirCol = collection(db, 'artifacts', appId, 'public', 'data', 'players_directory');
+      unsubDirectory = onSnapshot(dirCol, (snap) => {
+        knownPlayersDirectory = {};
+        snap.forEach(d => {
+          const p = d.data();
+          const normId = normalizeId(p.playerId);
+          if (normId && normId !== normalizeId(myPlayerId)) {
+            knownPlayersDirectory[normId] = {
+              playerId: normId,
+              name: p.name || 'Pelajar T4',
+              avatar: p.avatar || ''
+            };
+          }
+        });
+        renderFriendSearchSuggestions();
+      }, () => {});
+
+      const reqCol = collection(db, 'artifacts', appId, 'public', 'data', 'friend_requests');
+      unsubFriendReqs = onSnapshot(reqCol, (snap) => {
+        const incoming = [];
+        snap.forEach(d => {
+          const r = d.data();
+          if (normalizeId(r.toPlayerId) === normalizeId(myPlayerId) && r.status === 'pending') {
+            incoming.push({ id: d.id, ...r });
+          }
+        });
+
+        const box = document.getElementById('incomingRequestsBox');
+        const list = document.getElementById('incomingRequestsList');
+        const tabBadge = document.getElementById('friendReqTabBadge');
+
+        if (tabBadge) {
+          tabBadge.textContent = String(incoming.length);
+          tabBadge.classList.toggle('hidden', incoming.length === 0);
+        }
+
+        incoming.forEach(req => {
+          if (!knownIncomingReqIds.has(req.id)) {
+            knownIncomingReqIds.add(req.id);
+            playTone(660, 0.14, 'triangle');
+            showToast('FRIEND REQ', 'PERMINTAAN KAWAN MASUK', `${req.fromName || req.fromPlayerId} menghantar friend request kepada anda!`);
+          }
+        });
+
+        if (box && list) {
+          if (incoming.length > 0) {
+            box.classList.remove('hidden');
+            list.innerHTML = incoming.map(r => `
+              <div class="flex items-center justify-between gap-2 bg-slate-950/90 border border-amber-500/30 rounded-lg px-2.5 py-2 text-xs">
+                <div class="truncate">
+                  <strong class="text-white">${escapeHTML(r.fromName || 'Rakan')}</strong>
+                  <span class="font-mono text-[10px] text-amber-300 ml-1">${escapeHTML(r.fromPlayerId || '')}</span>
+                </div>
+                <div class="flex gap-1 shrink-0">
+                  <button onclick="respondFriendRequest('${escapeHTML(r.id)}', '${escapeHTML(r.fromPlayerId || '')}', '${escapeHTML(r.fromName || 'Rakan')}', true)" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]">TERIMA</button>
+                  <button onclick="respondFriendRequest('${escapeHTML(r.id)}', '${escapeHTML(r.fromPlayerId || '')}', '${escapeHTML(r.fromName || 'Rakan')}', false)" class="px-2 py-1 rounded bg-slate-800 text-rose-300 font-bold text-[10px]">TOLAK</button>
+                </div>
+              </div>`).join('');
+          } else {
+            box.classList.add('hidden');
+            list.innerHTML = '';
+          }
+        }
+      }, () => {});
+
+      const friendsCol = collection(db, 'artifacts', appId, 'public', 'data', 'friendships');
+      unsubFriends = onSnapshot(friendsCol, (snap) => {
+        acceptedFriendsMap = {};
+        const myNorm = normalizeId(myPlayerId);
+        snap.forEach(d => {
+          const f = d.data();
+          const pair = Array.isArray(f.pair) ? f.pair.map(normalizeId) : [];
+          if (pair.includes(myNorm)) {
+            const otherId = pair.find(id => id !== myNorm);
+            if (otherId) {
+              acceptedFriendsMap[otherId] = (f.names && f.names[otherId]) || knownPlayersDirectory[otherId]?.name || otherId;
+            }
+          }
+        });
+
+        const countEl = document.getElementById('friendsCountLabel');
+        const listEl = document.getElementById('friendsListContainer');
+        const entries = Object.entries(acceptedFriendsMap);
+        if (countEl) countEl.textContent = String(entries.length);
+        if (listEl) {
+          if (!entries.length) {
+            listEl.innerHTML = '<p class="text-slate-500 italic">Belum ada kawan ditambah. Kongsi ID anda!</p>';
+          } else {
+            listEl.innerHTML = entries.map(([fid, fname]) => `
+              <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 text-xs">
+                <span class="font-semibold text-emerald-300 truncate">${escapeHTML(fname)}</span>
+                <span class="font-mono text-[10px] text-slate-400 shrink-0">${escapeHTML(fid)}</span>
+              </div>`).join('');
+          }
+        }
+        renderFriendSearchSuggestions();
+      }, () => {});
+    }
+
+    async function syncPresenceToCloud() {
+      if (!db || !currentUser) return;
+      try {
+        const dirRef = doc(db, 'artifacts', appId, 'public', 'data', 'players_directory', currentUser.uid);
+        await setDoc(dirRef, {
+          uid: currentUser.uid,
+          playerId: myPlayerId,
+          name: playerName,
+          avatar: playerAvatarUrl,
+          cash: playerCash,
+          room: currentRoomCode,
+          updatedAt: Date.now()
+        }, { merge: true });
+
+        const memberRef = doc(db, 'artifacts', appId, 'public', 'data', `squad_${currentRoomCode}_members`, currentUser.uid);
+        await setDoc(memberRef, {
+          uid: currentUser.uid,
+          playerId: myPlayerId,
+          name: playerName,
+          avatar: playerAvatarUrl,
+          cash: playerCash,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
+    }
+
+    function connectToSquadRoom(roomCode) {
+      currentRoomCode = String(roomCode || 'ELEK-404').trim().toUpperCase();
+      const roomDisp = document.getElementById('currentRoomCodeDisplay');
+      if (roomDisp) roomDisp.textContent = currentRoomCode;
+
+      if (unsubChat) unsubChat();
+      if (unsubMembers) unsubMembers();
+
+      syncPresenceToCloud();
+      if (!db || !currentUser) return;
+
+      const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${currentRoomCode}_chat`);
+      unsubChat = onSnapshot(chatCol, (snap) => {
+        const msgs = [];
+        snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
+        msgs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        const feed = document.getElementById('realChatFeed');
+        if (!feed) return;
+        if (!msgs.length) {
+          feed.innerHTML = `<div class="text-center text-xs text-slate-400 py-4">Selamat datang ke bilik <strong>${escapeHTML(currentRoomCode)}</strong>! Mula berbual dengan rakan sekelas.</div>`;
+          return;
+        }
+        feed.innerHTML = msgs.slice(-60).map(m => {
+          if (m.systemEvent) {
+            return `<div class="text-center text-xs font-mono text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg py-1.5 px-3">${escapeHTML(m.text)}</div>`;
+          }
+          const isMe = m.uid === currentUser.uid;
+          return `
+            <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'}">
+              <div class="text-[10px] font-mono text-slate-400 mb-0.5">${escapeHTML(m.sender || 'Rakan')} <span class="text-cyan-400">${escapeHTML(m.playerId || '')}</span></div>
+              <div class="px-3.5 py-2 rounded-xl text-xs sm:text-sm max-w-[82%] ${isMe ? 'bg-emerald-500/20 border border-emerald-400/40 text-white' : 'bg-slate-900 border border-slate-700 text-slate-200'}">${escapeHTML(m.text)}</div>
+            </div>`;
+        }).join('');
+        feed.scrollTop = feed.scrollHeight;
+      }, () => {});
+
+      const membersCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${currentRoomCode}_members`);
+      unsubMembers = onSnapshot(membersCol, (snap) => {
+        const list = [];
+        const now = Date.now();
+        snap.forEach(d => {
+          const mem = d.data();
+          if (!mem.updatedAt || now - mem.updatedAt < 1000 * 60 * 60 * 6) {
+            list.push(mem);
+          }
+        });
+        list.sort((a, b) => (b.cash || 0) - (a.cash || 0));
+
+        const countEl = document.getElementById('onlineSquadCount');
+        if (countEl) countEl.textContent = `${Math.max(1, list.length)} Online`;
+
+        const boardEl = document.getElementById('wealthLeaderboardList');
+        if (boardEl) {
+          const rows = list.length ? list : [{ playerId: myPlayerId, name: playerName, avatar: playerAvatarUrl, cash: playerCash }];
+          boardEl.innerHTML = rows.map((m, idx) => `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-900/90 border ${idx === 0 ? 'border-amber-400/60' : 'border-slate-800'} text-xs">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono font-bold w-5 text-center ${idx === 0 ? 'text-amber-300' : 'text-slate-400'}">#${idx + 1}</span>
+                <img src="${escapeHTML(m.avatar || playerAvatarUrl)}" onerror="this.src='https://placehold.co/64x64/0f172a/34d399?text=T4'" class="w-7 h-7 rounded-full object-cover border border-slate-600 shrink-0">
+                <div class="truncate">
+                  <div class="font-bold text-white truncate">${escapeHTML(m.name || 'Pelajar T4')}</div>
+                  <div class="font-mono text-[10px] text-cyan-300">${escapeHTML(m.playerId || '')}</div>
+                </div>
+              </div>
+              <span class="font-mono font-bold text-emerald-400 shrink-0">$${Number(m.cash || 0).toLocaleString()}</span>
+            </div>`).join('');
+        }
+      }, () => {});
+    }
+
+    window.savePlayerProfile = function() {
+      const inp = document.getElementById('playerNameInput');
+      const val = inp?.value.trim();
+      if (val) playerName = val.slice(0, 24);
+      updateHUD();
+      syncPresenceToCloud();
+      showToast('PROFIL', 'PROFIL DISIMPAN', `Nama anda kini: ${playerName} (${myPlayerId})`);
+    };
+
+    window.handleProfilePhotoUpload = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        if (ev.target?.result) {
+          playerAvatarUrl = String(ev.target.result);
+          updateHUD();
+          syncPresenceToCloud();
+          showToast('PROFIL', 'FOTO PROFIL DIKEMASKINI', 'Gambar profil baharu anda telah disimpan.');
+        }
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.selectPresetAvatar = function(url) {
+      playerAvatarUrl = url;
+      updateHUD();
+      syncPresenceToCloud();
+      showToast('PROFIL', 'AVATAR DIPILIH', 'Avatar profil telah dikemaskini.');
+    };
+
+    // --- 2. KEADAAN PEMAIN, HUD, SCREEN TIME & WASTED EFFECT ---
+    let playerCash = 1250;
+    let missionProgressPct = 25;
+    let playerName = 'Pelajar T4';
+    let myPlayerId = 'ID-482910';
+    let currentRoomCode = 'ELEK-404';
+    let playerAvatarUrl = 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80';
+    let currentTabName = 'mission';
+
+    function showToast(tag, title, msg) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      el.className = 'gta-panel rounded-xl p-3 border-l-4 border-emerald-400 text-xs shadow-xl transition-all duration-300';
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2 font-mono text-[10px] text-emerald-300 mb-0.5">
+          <span>[${escapeHTML(tag)}]</span>
+          <span>HUD</span>
+        </div>
+        <div class="font-bold text-white text-xs">${escapeHTML(title)}</div>
+        <div class="text-slate-300 text-[11px] mt-0.5">${escapeHTML(msg)}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 250);
+      }, 3200);
+    }
+
+    function updateHUD() {
+      const cashEl = document.getElementById('cashDisplay');
+      if (cashEl) cashEl.textContent = `$${String(Math.max(0, Math.floor(playerCash))).padStart(8, '0')}`;
+
+      const level = Math.max(1, Math.floor(playerCash / 250) + 1);
+      const levelEl = document.getElementById('levelNum');
+      if (levelEl) levelEl.textContent = String(level);
+
+      const rankEl = document.getElementById('rankTitleBadge');
+      if (rankEl) {
+        if (level >= 12) rankEl.textContent = 'KINGPIN OF LS';
+        else if (level >= 7) rankEl.textContent = 'CHIEF ENGINEER';
+        else if (level >= 4) rankEl.textContent = 'CIRCUIT HUSTLER';
+        else rankEl.textContent = 'ROOKIE TECH';
+      }
+
+      const badgeEl = document.getElementById('hudPlayerBadge');
+      if (badgeEl) badgeEl.textContent = `${playerName} • ${myPlayerId}`;
+
+      const myIdEl = document.getElementById('myPlayerIdText');
+      if (myIdEl) myIdEl.textContent = myPlayerId;
+
+      const nameInp = document.getElementById('playerNameInput');
+      if (nameInp && document.activeElement !== nameInp) nameInp.value = playerName;
+
+      const hudAv = document.getElementById('hudAvatarImg');
+      if (hudAv) hudAv.src = playerAvatarUrl;
+      const crewAv = document.getElementById('crewProfilePreview');
+      if (crewAv) crewAv.src = playerAvatarUrl;
+
+      const progTxt = document.getElementById('missionProgressText');
+      const progBar = document.getElementById('missionProgressBar');
+      if (progTxt) progTxt.textContent = `${missionProgressPct}%`;
+      if (progBar) progBar.style.width = `${missionProgressPct}%`;
+
+      const starsEl = document.getElementById('wantedStarsContainer');
+      if (starsEl) {
+        const activeStars = Math.min(5, Math.max(1, Math.floor(level / 2) + 1));
+        starsEl.innerHTML = Array.from({ length: 5 }, (_, i) =>
+          `<span class="${i < activeStars ? 'text-amber-400' : 'opacity-30 text-slate-400'}">★</span>`
+        ).join('');
+      }
+    }
+
+    function addCash(amount, reason = '') {
+      playerCash = Math.max(0, playerCash + Number(amount || 0));
+      updateHUD();
+      playTone(740, 0.1, 'sine');
+      if (typeof syncPresenceToCloud === 'function') syncPresenceToCloud();
+    }
+
+    let wastedTimeout = null;
+    window.triggerGTAWasted = function(subMessage = 'LITAR PINTAS! JAWAPAN KURANG TEPAT') {
+      const overlay = document.getElementById('gtaWastedOverlay');
+      const subEl = document.getElementById('wastedSubText');
+      if (subEl) subEl.textContent = subMessage;
+      document.body.classList.add('gta-wasted-fx');
+      if (overlay) overlay.classList.remove('hidden');
+      playTone(130, 0.35, 'sawtooth');
+      setTimeout(() => playTone(82, 0.45, 'triangle'), 140);
+
+      if (wastedTimeout) clearTimeout(wastedTimeout);
+      wastedTimeout = setTimeout(() => {
+        document.body.classList.remove('gta-wasted-fx');
+        if (overlay) overlay.classList.add('hidden');
+      }, 1700);
+    };
+
+    // --- 3. PEMASA SCREEN TIME BOLEH DISUAIKAN (CUSTOM) ---
+    let sessionSeconds = 0;
+    let screenLimitMinutes = 45;
+    let screenAlertShownForLimit = false;
+
+    window.applyCustomScreenLimit = function() {
+      const inp = document.getElementById('screenLimitCustomInput');
+      if (!inp) return;
+      const val = parseInt(inp.value, 10);
+      if (isNaN(val) || val < 1) {
+        inp.value = String(screenLimitMinutes);
+        return;
+      }
+      screenLimitMinutes = Math.min(300, val);
+      inp.value = String(screenLimitMinutes);
+      screenAlertShownForLimit = false;
+      updateScreenTimerHUD();
+      showToast('SCREEN TIME', 'HAD MASA DIKEMASKINI', `Had masa skrin ditetapkan kepada ${screenLimitMinutes} minit.`);
+    };
+
+    window.dismissScreenTimeAlert = function(extraMins = 15) {
+      screenLimitMinutes += extraMins;
+      const inp = document.getElementById('screenLimitCustomInput');
+      if (inp) inp.value = String(screenLimitMinutes);
+      screenAlertShownForLimit = false;
+      document.getElementById('screenTimeAlertModal')?.classList.add('hidden');
+      updateScreenTimerHUD();
+    };
+
+    window.resetScreenTimer = function() {
+      sessionSeconds = 0;
+      screenAlertShownForLimit = false;
+      document.getElementById('screenTimeAlertModal')?.classList.add('hidden');
+      updateScreenTimerHUD();
+    };
+
+    function updateScreenTimerHUD() {
+      const el = document.getElementById('hudTimerDisplay');
+      if (!el) return;
+      const mins = Math.floor(sessionSeconds / 60);
+      const secs = sessionSeconds % 60;
+      el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')} / ${screenLimitMinutes}m`;
+    }
+
+    setInterval(() => {
+      sessionSeconds++;
+      updateScreenTimerHUD();
+      if (!screenAlertShownForLimit && sessionSeconds >= screenLimitMinutes * 60) {
+        screenAlertShownForLimit = true;
+        document.getElementById('screenTimeAlertModal')?.classList.remove('hidden');
+      }
+    }, 1000);
+
+    window._onTabChanged = function(tabName) {
+      currentTabName = tabName;
+      if (tabName === 'game') {
+        resizeCircuitCanvas();
+      } else if (tabName === 'planner') {
+        renderDashboardAndPlanner();
+      } else if (tabName === 'ailab') {
+        renderCurrentFlashcard();
+      }
+    };
+
+    window.copyMyPlayerId = function() {
+      copyTextFallback(myPlayerId, `Nombor ID (${myPlayerId}) disalin! Berikan kepada kawan untuk Friend Request.`);
+    };
+
+    window.copyInviteCode = function() {
+      copyTextFallback(currentRoomCode, `Kod bilik (${currentRoomCode}) disalin!`);
+    };
+
+    window.copyInviteLink = function() {
+      const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(currentRoomCode)}`;
+      copyTextFallback(url, 'Pautan jemputan bilik disalin!');
+    };
+
+    window.shareToWhatsApp = function() {
+      const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(currentRoomCode)}`;
+      const msg = `Jom belajar Teknologi Elektronik T4 sama-sama di GTA Tech Academy! Masuk bilik: ${currentRoomCode} atau add ID aku (${myPlayerId}): ${url}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    };
+
+    function copyTextFallback(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('SALIN', 'DISALIN!', successMsg);
+    }
+
+    window.joinRoomByInput = function() {
+      const code = document.getElementById('joinRoomInput')?.value.trim().toUpperCase();
+      if (!code) return;
+      connectToSquadRoom(code);
+      showToast('BILIK', 'MASUK BILIK', `Anda menyertai bilik ${code}!`);
+    };
+
+    window.createNewSquadRoom = function() {
+      const newCode = 'ELEK-' + Math.floor(100 + Math.random() * 900);
+      connectToSquadRoom(newCode);
+      showToast('BARU', 'BILIK BAHARU', `Bilik ${newCode} dicipta! Kongsi kod kepada kawan.`);
+    };
+
+    window.handleSendRealChat = async function(e) {
+      e.preventDefault();
+      const inp = document.getElementById('realChatInput');
+      const text = inp?.value.trim();
+      if (!text) return;
+      inp.value = '';
+      if (!db || !currentUser) return;
+      const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${currentRoomCode}_chat`);
+      await addDoc(chatCol, {
+        uid: currentUser.uid,
+        sender: playerName,
+        playerId: myPlayerId,
+        text,
+        ts: Date.now()
+      });
+    };
+
+    window.sendQuickChat = function(txt) {
+      const inp = document.getElementById('realChatInput');
+      if (inp) {
+        inp.value = txt;
+        handleSendRealChat(new Event('submit'));
+      }
+    };
+
+    window.pingMissionToSquad = async function(missionTitle) {
+      if (!db || !currentUser) {
+        showToast('NOTA', 'KONGSI NOTA', `Buka tab CREW COMMS untuk berhubung bersama rakan.`);
+        return;
+      }
+      const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${currentRoomCode}_chat`);
+      await addDoc(chatCol, {
+        uid: currentUser.uid,
+        sender: playerName,
+        playerId: myPlayerId,
+        systemEvent: true,
+        text: `[KONGSI NOTA] ${playerName} berkongsi nota: "${missionTitle}" — Jom bincang!`,
+        ts: Date.now()
+      });
+      switchTab('crew');
+    };
+
+    window.broadcastGroupActivity = async function(mode) {
+      if (db && currentUser) {
+        const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${currentRoomCode}_chat`);
+        await addDoc(chatCol, {
+          uid: currentUser.uid,
+          sender: playerName,
+          playerId: myPlayerId,
+          systemEvent: true,
+          text: mode === 'quiz'
+            ? `[CABARAN QUIZ] ${playerName} memulakan CABARAN HEIST QUIZ BERSAMA! Kumpul duit ($) terbanyak sekarang!`
+            : `[PERLUMBAAN] ${playerName} memulakan PERLUMBAAN CIRCUIT RUNNER BERSAMA! Siapa paling kaya dia menang!`,
+          ts: Date.now()
+        });
+      }
+      switchTab(mode);
+      if (mode === 'game') startCircuitGame();
+    };
+
+    window.declareWealthWinner = async function() {
+      if (!db || !currentUser) {
+        showToast('JUARA', 'JUARA SOLO', `${playerName} mengumpul $${playerCash}!`);
+        return;
+      }
+      const chatCol = collection(db, 'artifacts', appId, 'public', 'data', `squad_${currentRoomCode}_chat`);
+      const topRow = document.querySelector('#wealthLeaderboardList > div');
+      const winnerLabel = topRow ? topRow.innerText.replace(/\n+/g, ' ') : `${playerName} ($${playerCash})`;
+      await addDoc(chatCol, {
+        uid: currentUser.uid,
+        sender: playerName,
+        playerId: myPlayerId,
+        systemEvent: true,
+        text: `[JUARA SESI] SESI TAMAT! Juara Duit Terbanyak Squad: ${winnerLabel}`,
+        ts: Date.now()
+      });
+      playTone(880, 0.25);
+    };
+
+    // Kawalan Suara WebRTC
+    let isVoiceConnected = false;
+    let isMicMuted = false;
+    let localVoiceStream = null;
+
+    window.toggleLiveVoiceChannel = async function() {
+      const joinBtn = document.getElementById('joinVoiceBtn');
+      const muteBtn = document.getElementById('muteMicBtn');
+      const badge = document.getElementById('voiceStatusBadge');
+
+      if (!isVoiceConnected) {
+        try {
+          localVoiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          isVoiceConnected = true;
+          isMicMuted = false;
+          joinBtn.textContent = 'LEAVE VOICE';
+          joinBtn.className = 'py-2 rounded bg-rose-500 text-white font-display text-xs font-bold';
+          muteBtn.disabled = false;
+          muteBtn.className = 'py-2 rounded bg-cyan-500 text-slate-950 font-display text-xs font-bold';
+          muteBtn.textContent = 'MIC ON';
+          badge.textContent = 'LIVE VOICE';
+          badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400';
+          showToast('VOICE', 'SALURAN SUARA AKTIF', 'Mikrofon anda dihidupkan untuk berbual dengan rakan!');
+        } catch (err) {
+          showToast('AMARAN', 'MIKROFON DISEKAT', 'Sila benarkan akses mikrofon pada pelayar anda.');
+        }
+      } else {
+        if (localVoiceStream) localVoiceStream.getTracks().forEach(t => t.stop());
+        isVoiceConnected = false;
+        joinBtn.textContent = 'JOIN VOICE';
+        joinBtn.className = 'py-2 rounded bg-emerald-500 text-slate-950 font-display text-xs font-bold';
+        muteBtn.disabled = true;
+        muteBtn.className = 'py-2 rounded bg-slate-800 text-slate-500 font-display text-xs cursor-not-allowed';
+        muteBtn.textContent = 'MUTE MIC';
+        badge.textContent = 'OFFLINE';
+        badge.className = 'text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400';
+      }
+    };
+
+    window.toggleMicMute = function() {
+      if (!isVoiceConnected || !localVoiceStream) return;
+      isMicMuted = !isMicMuted;
+      localVoiceStream.getAudioTracks().forEach(t => t.enabled = !isMicMuted);
+      const muteBtn = document.getElementById('muteMicBtn');
+      muteBtn.textContent = isMicMuted ? 'MIC MUTED' : 'MIC ON';
+    };
+
+    // --- 8. 5 CIRI AI TECH LAB & DASHBOARD STUDY PLANNER ---
+    let lastSmartSummaryText = '';
+
+    window.switchAiSubTab = function(subName) {
+      document.querySelectorAll('.ai-sub-panel').forEach(p => p.classList.add('hidden'));
+      document.querySelectorAll('.ai-sub-btn').forEach(b => {
+        b.classList.remove('bg-cyan-500', 'text-slate-950', 'font-bold');
+        b.classList.add('bg-slate-800', 'text-slate-300');
+      });
+      const panel = document.getElementById(`ai-panel-${subName}`);
+      const btn = document.getElementById(`aisub-${subName}`);
+      if (panel) panel.classList.remove('hidden');
+      if (btn) {
+        btn.classList.remove('bg-slate-800', 'text-slate-300');
+        btn.classList.add('bg-cyan-500', 'text-slate-950', 'font-bold');
+      }
+      if (subName === 'flashcards') renderCurrentFlashcard();
+    };
+
+    async function callGeminiText(promptText, systemRole) {
+      const endpoint = '/.netlify/functions/gemini';
+      const prompt = String(promptText || '').trim();
+      const role = String(systemRole || '').trim();
+      if (!prompt) return null;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ prompt, systemInstruction: role })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          console.warn('AI service unavailable:', data.error || res.status);
+          return null;
+        }
+        return typeof data.text === 'string' && data.text.trim() ? data.text : null;
+      } catch (error) {
+        console.warn('AI request failed:', error);
+        return null;
+      }
+    }
+
+    // 1. AI Study Assistant
+    window.askQuickAI = function(q) {
+      document.getElementById('aiQuestionInput').value = q;
+      handleAskAI(new Event('submit'));
+    };
+
+    window.handleAskAI = async function(e) {
+      e.preventDefault();
+      const input = document.getElementById('aiQuestionInput');
+      const question = input.value.trim();
+      if (!question) return;
+
+      const feed = document.getElementById('aiAssistantFeed');
+      const status = document.getElementById('aiAssistantStatus');
+      const btn = document.getElementById('aiAskBtn');
+
+      input.value = '';
+      feed.innerHTML += `
+        <div class="bg-emerald-600/20 border border-emerald-500/40 rounded-lg p-3 text-white ml-8">
+          <span class="font-bold text-emerald-300 block text-xs mb-1">ANDA:</span>
+          ${escapeHTML(question)}
+        </div>`;
+      feed.scrollTop = feed.scrollHeight;
+
+      if (status) status.textContent = 'SEDANG BERFIKIR...';
+      if (btn) btn.disabled = true;
+
+      const sysRole = "Anda ialah Lester AI, tutor pakar subjek Teknologi Elektronik Tingkatan 4 (KSSM PKE & Kolej Vokasional Malaysia). Jawab dalam Bahasa Melayu yang santai, jelas, berstruktur dengan poin ringkas dan formula yang tepat. Jangan guna emoji.";
+      const answer = await callGeminiText(question, sysRole);
+
+      const finalReply = answer || `Berikut ialah panduan ringkas bagi soalan "${question}":\n- Semak semula formula asas: Hukum Ohm (V = I × R) dan Kuasa (P = V × I).\n- Pastikan kekutuban komponen (Anod + / Katod - pada diod & kapasitor elektrolitik) disambung dengan betul.\n- Gunakan gelang tangan anti-statik (ESD) semasa mengendalikan IC.`;
+
+      feed.innerHTML += `
+        <div class="bg-slate-900/90 border border-cyan-500/30 rounded-lg p-3 text-slate-200 mr-6 whitespace-pre-line">
+          <span class="font-bold text-cyan-400 block text-xs mb-1">LESTER AI:</span>
+          ${escapeHTML(finalReply)}
+        </div>`;
+      feed.scrollTop = feed.scrollHeight;
+
+      if (status) status.textContent = 'ONLINE';
+      if (btn) btn.disabled = false;
+      addCash(15, 'AI Study Assistant');
+    };
+
+    // 2. Smart Notes (Sokongan Ekstraksi PDF Sebenar + Teks)
+    window.handleSmartNoteFile = async function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const labelEl = document.getElementById('uploadedFileName');
+      labelEl.textContent = `Membaca fail: ${file.name}...`;
+
+      try {
+        if (file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')) {
+          if (window.pdfjsLib) {
+            window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+            const arrayBuffer = await file.arrayBuffer();
+            const pdf = await window.pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+            let fullPdfText = '';
+            const maxPages = Math.min(pdf.numPages, 12);
+            for (let p = 1; p <= maxPages; p++) {
+              const page = await pdf.getPage(p);
+              const content = await page.getTextContent();
+              fullPdfText += content.items.map(it => it.str).join(' ') + '\n\n';
+            }
+            document.getElementById('rawNoteInput').value = fullPdfText.trim().slice(0, 8000);
+            labelEl.textContent = `PDF dimuat naik: ${file.name} (${pdf.numPages} muka surat)`;
+            showToast('PDF', 'PDF DIEKSTRAK!', `${file.name} sedia diringkaskan oleh AI.`);
+            return;
+          }
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const raw = String(ev.target.result || '');
+          const cleanText = raw.replace(/[^\x20-\x7E\n\r\u00A0-\u024F]/g, ' ').replace(/\s{3,}/g, '\n').trim();
+          document.getElementById('rawNoteInput').value = cleanText.slice(0, 8000) || `Fail "${file.name}" dimuat naik.`;
+          labelEl.textContent = `Fail dipilih: ${file.name}`;
+          showToast('FAIL', 'FAIL DIMUAT NAIK', `${file.name} sedia untuk diringkaskan oleh AI.`);
+        };
+        reader.readAsText(file);
+      } catch (err) {
+        labelEl.textContent = `Gagal baca PDF automatik — sila tampal teks nota di bawah.`;
+      }
+    };
+
+    window.summarizeSmartNotes = async function() {
+      const noteText = document.getElementById('rawNoteInput').value.trim();
+      if (!noteText) {
+        showToast('AMARAN', 'NOTA KOSONG', 'Sila muat naik fail atau tampal teks nota dahulu.');
+        return;
+      }
+      const outBox = document.getElementById('smartNoteOutput');
+      const btn = document.getElementById('summarizeBtn');
+      outBox.textContent = 'AI sedang menganalisis dan mengekstrak isi penting nota anda...';
+      btn.disabled = true;
+
+      const sysPrompt = "Ringkaskan nota Teknologi Elektronik Tingkatan 4 ini kepada format peperiksaan: 1) Tajuk & Konsep Utama, 2) 5 Isi Penting (bullet points), 3) Formula / Komponen Kunci. Gunakan Bahasa Melayu yang padat tanpa emoji.";
+      const summary = await callGeminiText(`Ringkaskan nota berikut:\n\n${noteText}`, sysPrompt);
+
+      lastSmartSummaryText = summary || `RINGKASAN PANTAS:\n- Fokus utama nota: ${noteText.slice(0, 140)}...\n- Semak formula Hukum Ohm (V = I × R) dan fungsi setiap komponen aktif/pasif.`;
+      outBox.textContent = lastSmartSummaryText;
+      btn.disabled = false;
+      addCash(50, 'Smart Notes AI');
+      showToast('SIAP', 'RINGKASAN SIAP!', '+$50 XP diperoleh daripada Smart Notes.');
+    };
+
+    window.useSummaryForQuiz = function() {
+      const src = lastSmartSummaryText || document.getElementById('rawNoteInput').value.trim();
+      if (!src) {
+        showToast('AMARAN', 'TIADA NOTA', 'Ringkaskan atau masukkan nota dahulu.');
+        return;
+      }
+      document.getElementById('quizGenSourceInput').value = src;
+      switchAiSubTab('quizgen');
+    };
+
+    window.convertSummaryToFlashcards = async function() {
+      const src = lastSmartSummaryText || document.getElementById('rawNoteInput').value.trim();
+      if (!src) {
+        showToast('AMARAN', 'TIADA RINGKASAN', 'Ringkaskan nota terlebih dahulu sebelum menjana Flashcards.');
+        return;
+      }
+      showToast('PROSES', 'MENJANA FLASHCARDS...', 'AI sedang membina kad imbas daripada ringkasan anda.');
+      const prompt = `Berdasarkan ringkasan nota berikut: "${src.slice(0, 2500)}". Hasilkan 3 kad imbas (flashcards) dalam format JSON tulen: {"cards":[{"front":"Soalan ringkas","back":"Jawapan padat"}]}. Bahasa Melayu tanpa emoji.`;
+      const res = await callGeminiText(prompt, "Anda ialah pembina kad imbas (flashcards) subjek Teknologi Elektronik T4. Pulangkan JSON sah sahaja.");
+      let added = 0;
+      try {
+        const cleaned = (res || '').replace(/```json|```/g, '').trim();
+        const obj = JSON.parse(cleaned);
+        if (Array.isArray(obj.cards)) {
+          obj.cards.reverse().forEach(c => {
+            if (c.front && c.back) {
+              flashcardDeck.unshift({ front: c.front, back: c.back, label: 'Janaan AI' });
+              added++;
+            }
+          });
+        }
+      } catch (e) {}
+
+      if (added === 0) {
+        flashcardDeck.unshift({
+          front: 'Isi Utama Ringkasan Nota Anda?',
+          back: src.slice(0, 180) + '...',
+          label: 'Janaan AI'
+        });
+        added = 1;
+      }
+      currentFcIndex = 0;
+      isFcFlipped = false;
+      switchAiSubTab('flashcards');
+      showToast('SIAP', `${added} FLASHCARDS DIJANA!`, 'Kad imbas baharu telah ditambah ke dek ulangan anda.');
+    };
+
+    // 3. AI Quiz Generator (Objektif & Subjektif)
+    window.generateCustomAIQuiz = async function() {
+      const sourceText = document.getElementById('quizGenSourceInput').value.trim();
+      const quizType = document.getElementById('quizGenTypeSelect').value;
+      const container = document.getElementById('generatedQuizContainer');
+      const btn = document.getElementById('genQuizBtn');
+
+      if (!sourceText) {
+        showToast('AMARAN', 'NOTA KOSONG', 'Sila masukkan topik atau tampal nota sebelum menjana soalan.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'MENJANA SOALAN...';
+      container.innerHTML = `<div class="gta-panel rounded-lg p-6 text-center text-sm text-amber-300 md:col-span-2">AI sedang membina soalan objektif & subjektif berdasarkan nota anda...</div>`;
+
+      const prompt = `Berdasarkan nota/topik Teknologi Elektronik Tingkatan 4 berikut: "${sourceText.slice(0, 3000)}".
+Mod pilihan: "${quizType}".
+Pulangkan JSON tulen tanpa markdown dan tanpa emoji dengan struktur:
+{
+  "objective": [{"q":"Soalan objektif","options":["A. ...","B. ...","C. ...","D. ..."],"answer":"A. ..."}],
+  "subjective": [{"q":"Soalan subjektif KBAT/struktur","scheme":"Skema jawapan lengkap"}]
+}`;
+
+      const rawResp = await callGeminiText(prompt, "Anda ialah penggubal soalan peperiksaan Teknologi Elektronik Tingkatan 4. Pulangkan JSON tulen sahaja dalam Bahasa Melayu tanpa emoji.");
+      let parsed = null;
+      try {
+        const cleaned = (rawResp || '').replace(/```json|```/g, '').trim();
+        parsed = JSON.parse(cleaned);
+      } catch (e) {}
+
+      if (!parsed || (!Array.isArray(parsed.objective) && !Array.isArray(parsed.subjective))) {
+        parsed = {
+          objective: quizType === 'subjective' ? [] : [
+            {
+              q: `Berdasarkan topik "${sourceText.slice(0, 45)}...", apakah hukum asas yang menghubungkan Voltan (V), Arus (I) dan Rintangan (R)?`,
+              options: ['A. V = I × R', 'B. V = I / R', 'C. P = I / V', 'D. R = V × I'],
+              answer: 'A. V = I × R'
+            },
+            {
+              q: 'Apakah langkah keselamatan utama sebelum menyentuh komponen litar bersepadu (IC)?',
+              options: ['A. Pakai gelang tangan anti-statik (ESD)', 'B. Basahkan tangan', 'C. Naikkan voltan bekalan', 'D. Gunakan pemutar skru magnet'],
+              answer: 'A. Pakai gelang tangan anti-statik (ESD)'
+            }
+          ],
+          subjective: quizType === 'objective' ? [] : [
+            {
+              q: `Terangkan secara ringkas konsep utama berkaitan: ${sourceText.slice(0, 80)}... (3 Markah)`,
+              scheme: '1. Menyatakan fungsi/prinsip kendalian komponen dengan tepat (1m).\n2. Menyatakan hubungan voltan/arus atau pincang litar (1m).\n3. Memberikan contoh aplikasi atau langkah keselamatan makmal (1m).'
+            }
+          ]
+        };
+      }
+
+      let html = '';
+      if (Array.isArray(parsed.objective)) {
+        parsed.objective.forEach((item, idx) => {
+          html += `
+            <div class="gta-panel rounded-lg p-4 border-l-4 border-amber-400 space-y-2.5">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">OBJEKTIF #${idx + 1}</span>
+              <p class="text-sm font-bold text-white">${escapeHTML(item.q)}</p>
+              <div class="space-y-1.5">
+                ${(item.options || []).map(opt => `
+                  <button onclick="checkGenObjAnswer(this, '${escapeHTML(opt)}', '${escapeHTML(item.answer)}')" class="w-full text-left p-2.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition">
+                    ${escapeHTML(opt)}
+                  </button>`).join('')}
+              </div>
+            </div>`;
+        });
+      }
+
+      if (Array.isArray(parsed.subjective)) {
+        parsed.subjective.forEach((item, idx) => {
+          const schemeId = `subj-scheme-${Date.now()}-${idx}`;
+          html += `
+            <div class="gta-panel rounded-lg p-4 border-l-4 border-cyan-400 space-y-2.5">
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">SUBJEKTIF #${idx + 1}</span>
+              <p class="text-sm font-bold text-white">${escapeHTML(item.q)}</p>
+              <textarea rows="2" placeholder="Taip jawapan anda di sini untuk latihan..." class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-white"></textarea>
+              <button onclick="document.getElementById('${schemeId}').classList.toggle('hidden')" class="px-3 py-1.5 rounded bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-display text-xs">SEMAK SKEMA JAWAPAN</button>
+              <div id="${schemeId}" class="hidden p-3 rounded bg-slate-950 border border-emerald-500/40 text-xs text-emerald-200 whitespace-pre-line">
+                <strong>Skema Jawapan:</strong>\n${escapeHTML(item.scheme)}
+              </div>
+            </div>`;
+        });
+      }
+
+      container.innerHTML = html;
+      btn.disabled = false;
+      btn.textContent = 'JANA SOALAN SEKARANG';
+      addCash(40, 'AI Quiz Generator');
+      showToast('SIAP', 'SOALAN SIAP!', '+$40 XP diperoleh daripada AI Quiz Generator.');
+    };
+
+    window.checkGenObjAnswer = function(btn, chosen, correct) {
+      if (chosen === correct || correct.includes(chosen)) {
+        btn.classList.add('border-emerald-400', 'bg-emerald-500/25', 'text-emerald-200');
+        addCash(20, 'Jawapan Tepat');
+        showToast('TEPAT', 'TEPAT!', 'Jawapan objektif anda betul (+$20 XP).');
+      } else {
+        btn.classList.add('border-rose-500', 'bg-rose-500/25', 'text-rose-200');
+        triggerGTAWasted('JAWAPAN OBJEKTIF SALAH!');
+        showToast('SALAH', 'KURANG TEPAT', `Jawapan sebenar: ${correct}`);
+      }
+    };
+
+    // 4. Flashcards Spaced Repetition
+    const flashcardDeck = [
+      { front: 'Apakah formula Hukum Ohm & Kuasa Elektrik?', back: 'V = I × R (Voltan = Arus × Rintangan)\nP = V × I (Kuasa = Voltan × Arus)', label: 'Baharu' },
+      { front: 'Bagaimanakah Diod Simpang P-N dipincang hadapan?', back: 'Anod (+) disambung ke punca POSITIF bateri, Katod (-) ke punca NEGATIF bateri. Arus mengalir.', label: 'Baharu' },
+      { front: 'Apakah fungsi Kapasitor dalam litar bekalan kuasa AT?', back: 'Menyimpan dan menyahcas cas elektrik (Unit: Farad) serta berfungsi sebagai penapis (filter) meratakan riak voltan.', label: 'Baharu' },
+      { front: 'Namakan 3 kaki Transistor BJT (NPN/PNP) & 2 fungsinya.', back: 'Kaki: Base, Collector, Emitter.\nFungsi: 1) Suis elektronik, 2) Penguat (Amplifier) isyarat.', label: 'Baharu' },
+      { front: 'Apakah tujuan memakai Anti-Static Wrist Strap?', back: 'Menyahcas elektrik statik (ESD) daripada tubuh ke bumi supaya komponen sensitif seperti IC tidak rosak.', label: 'Baharu' },
+      { front: 'Beza Litar Siri dan Litar Selari dari segi Voltan & Arus?', back: 'Siri: Arus sama (IT = I1 = I2), RT = R1 + R2.\nSelari: Voltan sama (VT = V1 = V2), IT = I1 + I2.', label: 'Baharu' }
+    ];
+    let currentFcIndex = 0;
+    let isFcFlipped = false;
+
+    window.renderCurrentFlashcard = function() {
+      const card = flashcardDeck[currentFcIndex];
+      if (!card) return;
+      document.getElementById('fcDueCount').textContent = flashcardDeck.length;
+      document.getElementById('fcSideBadge').textContent = isFcFlipped ? 'JAWAPAN (KLIK UNTUK SOALAN)' : 'SOALAN (KLIK UNTUK JAWAPAN)';
+      document.getElementById('fcCardText').textContent = isFcFlipped ? card.back : card.front;
+      document.getElementById('fcIntervalHint').textContent = `Kad ${currentFcIndex + 1}/${flashcardDeck.length} • Selang Spaced Repetition: ${card.label}`;
+    };
+
+    window.flipFlashcard = function() {
+      isFcFlipped = !isFcFlipped;
+      renderCurrentFlashcard();
+    };
+
+    window.rateFlashcard = function(level) {
+      const card = flashcardDeck[currentFcIndex];
+      if (level === 'hard') {
+        card.label = 'Ulang dalam sesi ini';
+        flashcardDeck.splice(currentFcIndex, 1);
+        flashcardDeck.splice(Math.min(flashcardDeck.length, currentFcIndex + 1), 0, card);
+      } else if (level === 'good') {
+        card.label = '+1 Hari';
+        currentFcIndex = (currentFcIndex + 1) % flashcardDeck.length;
+      } else {
+        card.label = '+4 Hari (Dikuasai)';
+        addCash(20, 'Flashcard Dikuasai');
+        currentFcIndex = (currentFcIndex + 1) % flashcardDeck.length;
+      }
+      isFcFlipped = false;
+      renderCurrentFlashcard();
+    };
+
+    window.openAddFlashcardModal = function() {
+      document.getElementById('addFlashcardBox').classList.toggle('hidden');
+    };
+
+    window.saveNewFlashcard = function() {
+      const f = document.getElementById('newFcFront').value.trim();
+      const b = document.getElementById('newFcBack').value.trim();
+      if (!f || !b) return;
+      flashcardDeck.unshift({ front: f, back: b, label: 'Kad Baharu' });
+      document.getElementById('newFcFront').value = '';
+      document.getElementById('newFcBack').value = '';
+      document.getElementById('addFlashcardBox').classList.add('hidden');
+      currentFcIndex = 0;
+      isFcFlipped = false;
+      renderCurrentFlashcard();
+      showToast('KAD', 'KAD DITAMBAH', 'Kad imbas baharu dimasukkan ke dek ulangan!');
+    };
+
+    // 5. Dashboard Streak & Study Planner
+    let studyStreakDays = 3;
+    let bestStreakDays = 5;
+    let streakCheckedToday = false;
+
+    const topicMasteryData = [
+      { name: 'Modul 1: Keselamatan ESD, AKKP & Etika LJM', pct: 85 },
+      { name: 'Modul 2: Hukum Ohm, Kuasa & Litar Siri/Selari', pct: 70 },
+      { name: 'Modul 3: Diod Simpang P-N & Litar Penerus', pct: 45 },
+      { name: 'Modul 4: Transistor BJT, PCB (THT/SMD) & Osiloskop', pct: 35 }
+    ];
+
+    const plannerTasks = [
+      { id: 1, title: 'Ulang kaji litar Penerus Gelombang Penuh + Kapasitor', due: 'Hari Ini, 8:30 PM', done: false },
+      { id: 2, title: 'Selesaikan 8 soalan Heist Quiz (Sasaran >80%)', due: 'Esok, 4:00 PM', done: false },
+      { id: 3, title: 'Latihan pengiraan Hukum Ohm & Kod Warna Perintang', due: 'Selesai', done: true }
+    ];
+
+    window.renderDashboardAndPlanner = function() {
+      document.getElementById('dashStreakCount').textContent = studyStreakDays;
+      document.getElementById('dashBestStreak').textContent = bestStreakDays;
+
+      const avg = Math.round(topicMasteryData.reduce((s, t) => s + t.pct, 0) / topicMasteryData.length);
+      document.getElementById('dashOverallProgress').textContent = `${avg}%`;
+      document.getElementById('dashOverallBar').style.width = `${avg}%`;
+
+      const weakTopics = topicMasteryData.filter(t => t.pct < 60);
+      document.getElementById('dashWeakCount').textContent = `${weakTopics.length} Topik`;
+
+      document.getElementById('topicMasteryList').innerHTML = topicMasteryData.map((t, i) => {
+        const barColor = t.pct >= 70 ? 'bg-emerald-400' : t.pct >= 60 ? 'bg-amber-400' : 'bg-rose-500';
+        return `
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="text-slate-200 font-semibold">${t.name}</span>
+              <div class="flex items-center gap-2">
+                <span class="font-mono text-cyan-300">${t.pct}%</span>
+                <button onclick="boostTopicMastery(${i})" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-emerald-600 text-[10px] text-white">+10%</button>
+              </div>
+            </div>
+            <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div class="${barColor} h-full transition-all" style="width:${t.pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('weakTopicsAlertList').innerHTML = weakTopics.length
+        ? weakTopics.map(w => `<div>- <strong>${w.name}</strong> (${w.pct}%) — <button onclick="switchTab('ailab'); switchAiSubTab('assistant');" class="underline text-cyan-300">Tanya AI Sekarang</button></div>`).join('')
+        : '<div class="text-emerald-300">Mantap! Semua topik telah melepasi tahap penguasaan 60%.</div>';
+
+      const doneCount = plannerTasks.filter(t => t.done).length;
+      document.getElementById('dashTaskSummary').textContent = `${doneCount} / ${plannerTasks.length}`;
+
+      document.getElementById('plannerTaskList').innerHTML = plannerTasks.map(task => `
+        <div class="flex items-center justify-between p-2.5 rounded bg-slate-900/90 border ${task.done ? 'border-emerald-500/30 opacity-70' : 'border-slate-700'}">
+          <label class="flex items-center gap-2.5 cursor-pointer flex-1">
+            <input type="checkbox" ${task.done ? 'checked' : ''} onchange="togglePlannerTask(${task.id})" class="accent-emerald-400 w-4 h-4">
+            <div>
+              <span class="text-xs font-semibold block ${task.done ? 'line-through text-slate-400' : 'text-white'}">${escapeHTML(task.title)}</span>
+              <span class="text-[10px] font-mono text-cyan-400">${escapeHTML(task.due)}</span>
+            </div>
+          </label>
+          <button onclick="deletePlannerTask(${task.id})" class="text-xs font-mono text-rose-400 hover:text-rose-300 px-2">DEL</button>
+        </div>`).join('');
+    };
+
+    window.boostTopicMastery = function(idx) {
+      topicMasteryData[idx].pct = Math.min(100, topicMasteryData[idx].pct + 10);
+      addCash(25, 'Peningkatan Penguasaan');
+      renderDashboardAndPlanner();
+    };
+
+    window.checkInDailyStreak = function() {
+      if (streakCheckedToday) {
+        showToast('STREAK', 'STREAK AKTIF', 'Anda sudah check-in streak hari ini! Teruskan ulang kaji.');
+        return;
+      }
+      streakCheckedToday = true;
+      studyStreakDays++;
+      if (studyStreakDays > bestStreakDays) bestStreakDays = studyStreakDays;
+      const btn = document.getElementById('streakCheckInBtn');
+      btn.textContent = 'STREAK HARI INI DIREKOD';
+      addCash(100, 'Daily Study Streak');
+      renderDashboardAndPlanner();
+      showToast('STREAK', `STREAK ${studyStreakDays} HARI!`, 'Tahniah! Anda menerima bonus +$100 XP.');
+    };
+
+    window.addPlannerTask = function(e) {
+      e.preventDefault();
+      const title = document.getElementById('plannerTaskTitle').value.trim();
+      const rawDate = document.getElementById('plannerTaskDate').value;
+      if (!title) return;
+      const dueLabel = rawDate ? new Date(rawDate).toLocaleString('ms-MY', { dateStyle: 'medium', timeStyle: 'short' }) : 'Jadual Fleksibel';
+      plannerTasks.unshift({ id: Date.now(), title, due: dueLabel, done: false });
+      document.getElementById('plannerTaskTitle').value = '';
+      renderDashboardAndPlanner();
+      showToast('JADUAL', 'JADUAL DITAMBAH', 'Tugasan baharu disimpan ke Study Planner.');
+    };
+
+    window.togglePlannerTask = function(id) {
+      const t = plannerTasks.find(x => x.id === id);
+      if (t) {
+        t.done = !t.done;
+        if (t.done) addCash(30, 'Tugasan Selesai');
+        renderDashboardAndPlanner();
+      }
+    };
+
+    window.deletePlannerTask = function(id) {
+      const idx = plannerTasks.findIndex(x => x.id === id);
+      if (idx > -1) {
+        plannerTasks.splice(idx, 1);
+        renderDashboardAndPlanner();
+      }
+    };
+
+    // --- 8B. LOS SANTOS RADIO & GLOBAL MUSIC SEARCH PLAYER ---
+    const audioEl = document.getElementById('lsAudioElement');
+    let radioDrawerOpen = false;
+    let currentTrackIdx = 0;
+    let isRadioPlaying = false;
+
+    const presetPlaylists = {
+      lofi: [
+        { title: 'San Andreas Midnight Study Beats', artist: 'Blonded Lo-Fi FM', station: 'BLONDED LO-FI', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3', tag: 'CH1' },
+        { title: 'Vinewood Hills Chill Focus', artist: 'DJ Lester', station: 'BLONDED LO-FI', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3', tag: 'CH2' },
+        { title: 'Ohm Law Ambient Flow', artist: 'Circuit Beats', station: 'BLONDED LO-FI', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3', tag: 'CH3' }
+      ],
+      westcoast: [
+        { title: 'Grove Street Cruise Instrumental', artist: 'West Coast Classics', station: 'WEST COAST', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3', tag: 'WC1' },
+        { title: 'Santa Monica Pier Sunset Vibe', artist: 'LS Funk Crew', station: 'WEST COAST', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3', tag: 'WC2' }
+      ],
+      synth: [
+        { title: 'LA Highway Night Drive 1986', artist: 'Neon Synthwave', station: 'NIGHT DRIVE', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3', tag: 'ND1' },
+        { title: 'Cyber Circuit Overdrive', artist: 'Silicon Synth', station: 'NIGHT DRIVE', url: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-15.mp3', tag: 'ND2' }
+      ]
+    };
+
+    let activePlaylist = [...presetPlaylists.lofi];
+
+    window.toggleRadioDrawer = function() {
+      radioDrawerOpen = !radioDrawerOpen;
+      const body = document.getElementById('radioDrawerBody');
+      const arrow = document.getElementById('radioExpandArrow');
+      if (body) body.classList.toggle('hidden', !radioDrawerOpen);
+      if (arrow) arrow.textContent = radioDrawerOpen ? '-' : '+';
+    };
+
+    function renderRadioPlaylist() {
+      const container = document.getElementById('radioPlaylistContainer');
+      const countBadge = document.getElementById('playlistCountBadge');
+      if (countBadge) countBadge.textContent = activePlaylist.length;
+      if (!container) return;
+
+      container.innerHTML = activePlaylist.map((track, idx) => {
+        const isCurrent = idx === currentTrackIdx;
+        return `
+          <button onclick="playTrackAtIndex(${idx})" class="w-full text-left p-2 rounded-lg border transition flex items-center justify-between gap-2 ${isCurrent ? 'bg-purple-500/25 border-purple-400 text-white' : 'bg-slate-900/90 border-slate-800 hover:border-slate-600 text-slate-300'}">
+            <div class="flex items-center gap-2 min-w-0">
+              ${track.artwork
+                ? `<img src="${escapeHTML(track.artwork)}" class="w-7 h-7 rounded object-cover shrink-0">`
+                : `<span class="w-7 h-7 rounded bg-slate-800 flex items-center justify-center font-mono text-[10px] font-bold text-purple-300 shrink-0">${track.tag || 'TRK'}</span>`}
+              <div class="min-w-0">
+                <p class="text-xs font-bold truncate ${isCurrent ? 'text-purple-200' : 'text-white'}">${escapeHTML(track.title)}</p>
+                <p class="text-[10px] text-slate-400 truncate">${escapeHTML(track.artist)}</p>
+              </div>
+            </div>
+            <span class="text-[10px] font-mono shrink-0 ${isCurrent ? 'text-emerald-400' : 'text-slate-500'}">${isCurrent && isRadioPlaying ? 'ON AIR' : 'PLAY'}</span>
+          </button>`;
+      }).join('');
+    }
+
+    window.playTrackAtIndex = function(idx) {
+      if (!activePlaylist[idx] || !audioEl) return;
+      currentTrackIdx = idx;
+      const track = activePlaylist[idx];
+      audioEl.src = track.url;
+      audioEl.volume = parseFloat(document.getElementById('radioVolumeSlider')?.value || '0.65');
+      audioEl.play().then(() => {
+        isRadioPlaying = true;
+        updateRadioUI();
+      }).catch(() => {
+        showToast('AUDIO', 'AUDIO DISEKAT', 'Klik butang PLAY sekali lagi untuk memulakan muzik.');
+      });
+    };
+
+    function updateRadioUI() {
+      const track = activePlaylist[currentTrackIdx];
+      if (!track) return;
+      document.getElementById('radioNowPlayingTitle').textContent = track.title;
+      document.getElementById('radioNowPlayingArtist').textContent = track.artist;
+      document.getElementById('radioStationBadge').textContent = track.station || 'GLOBAL MUSIC';
+      const playBtn = document.getElementById('radioPlayPauseBtn');
+      const liveDot = document.getElementById('radioLiveDot');
+      const disc = document.getElementById('radioDiscIcon');
+
+      if (playBtn) playBtn.textContent = isRadioPlaying ? 'PAUSE' : 'PLAY';
+      if (liveDot) liveDot.classList.toggle('hidden', !isRadioPlaying);
+      if (disc) disc.classList.toggle('animate-spin', isRadioPlaying);
+      renderRadioPlaylist();
+    }
+
+    window.toggleRadioPlayPause = function() {
+      if (!audioEl) return;
+      if (!audioEl.src) {
+        playTrackAtIndex(currentTrackIdx);
+        return;
+      }
+      if (audioEl.paused) {
+        audioEl.play();
+        isRadioPlaying = true;
+      } else {
+        audioEl.pause();
+        isRadioPlaying = false;
+      }
+      updateRadioUI();
+    };
+
+    window.nextRadioTrack = function() {
+      if (!activePlaylist.length) return;
+      playTrackAtIndex((currentTrackIdx + 1) % activePlaylist.length);
+    };
+
+    window.prevRadioTrack = function() {
+      if (!activePlaylist.length) return;
+      playTrackAtIndex((currentTrackIdx - 1 + activePlaylist.length) % activePlaylist.length);
+    };
+
+    window.setRadioVolume = function(val) {
+      if (audioEl) audioEl.volume = parseFloat(val);
+    };
+
+    window.loadPresetStation = function(stationKey) {
+      activePlaylist = [...(presetPlaylists[stationKey] || presetPlaylists.lofi)];
+      playTrackAtIndex(0);
+      showToast('RADIO', 'STESEN DITUKAR', `Menala ke ${activePlaylist[0].station}`);
+    };
+
+    window.searchGlobalSongs = async function(e) {
+      e.preventDefault();
+      const query = document.getElementById('globalSongSearchInput')?.value.trim();
+      const btn = document.getElementById('globalSongSearchBtn');
+      if (!query) return;
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '...';
+      }
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=15`);
+        const data = await res.json();
+        const tracks = (data.results || [])
+          .filter(item => item.previewUrl)
+          .map(item => ({
+            title: item.trackName,
+            artist: `${item.artistName} • ${item.collectionName || 'Single'}`,
+            station: 'GLOBAL SEARCH',
+            url: item.previewUrl,
+            artwork: item.artworkUrl60
+          }));
+
+        if (tracks.length > 0) {
+          activePlaylist = tracks;
+          playTrackAtIndex(0);
+          showToast('RADIO', `${tracks.length} LAGU DITEMUI!`, `Memainkan hasil carian "${query}".`);
+        } else {
+          showToast('INFO', 'TIADA HASIL', `Cuba cari tajuk lagu atau nama artis lain.`);
+        }
+      } catch (err) {
+        showToast('RALAT', 'RALAT CARIAN', 'Gagal menyambung ke katalog muzik global.');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'CARI';
+        }
+      }
+    };
+
+    window.toggleCustomTrackForm = function() {
+      document.getElementById('customTrackFormBox')?.classList.toggle('hidden');
+    };
+
+    window.addCustomAudioUrl = function() {
+      const title = document.getElementById('customSongTitle')?.value.trim() || 'Lagu Pilihan Saya';
+      const url = document.getElementById('customSongUrl')?.value.trim();
+      if (!url) return;
+      activePlaylist.unshift({
+        title,
+        artist: 'Playlist Peribadi',
+        station: 'CUSTOM MP3',
+        url,
+        tag: 'MP3'
+      });
+      document.getElementById('customSongTitle').value = '';
+      document.getElementById('customSongUrl').value = '';
+      document.getElementById('customTrackFormBox')?.classList.add('hidden');
+      playTrackAtIndex(0);
+      showToast('RADIO', 'LAGU DITAMBAH', `"${title}" dimasukkan ke playlist anda!`);
+    };
+
+    if (audioEl) {
+      audioEl.addEventListener('ended', () => {
+        nextRadioTrack();
+      });
+    }
+
+    // --- 9. INISIALISASI PERMULAAN ---
+    updateHUD();
+    updateResistorDecoder();
+    renderHeistQuestion();
+    renderCurrentFlashcard();
+    renderDashboardAndPlanner();
+    renderRadioPlaylist();
+    initCloudMultiplayer();
+  </script>
+</body>
+</html>
