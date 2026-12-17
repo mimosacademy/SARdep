@@ -3,10 +3,6 @@
 [build]
   command = "node scripts/generate-config.mjs && node scripts/smoke-test.mjs"
   publish = "dist"
-  functions = "netlify/functions"
-
-[functions]
-  node_bundler = "esbuild"
 
 [[headers]]
   for = "/*"
@@ -14,14 +10,4 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"
     X-Frame-Options = "SAMEORIGIN"
-    Permissions-Policy = "camera=(), microphone=(self), geolocation=()"
-
-[[headers]]
-  for = "/firebase-config.js"
-  [headers.values]
-    Cache-Control = "no-store"
-
-[[headers]]
-  for = "/.netlify/functions/*"
-  [headers.values]
-    Cache-Control = "no-store"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
