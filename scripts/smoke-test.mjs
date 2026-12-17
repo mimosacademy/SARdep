@@ -37,7 +37,7 @@ assert.ok(!existsSync("dist/api/gemini.js"), "API function must not be published
 const tempDir = mkdtempSync(join(tmpdir(), "sardep-check-"));
 try {
   let inlineScriptIndex = 0;
-  for (const match of html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)) {
+  for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
     const code = match[1].trim();
     if (!code) continue;
     const scriptPath = join(tempDir, `inline-${inlineScriptIndex++}.mjs`);
