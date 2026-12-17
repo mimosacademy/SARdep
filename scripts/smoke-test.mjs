@@ -9,7 +9,7 @@ const source = readFileSync("gta_electronics_t4_san_andreas_tech_academy-3.html"
 const functionFile = "netlify/functions/gemini.mjs";
 
 for (const id of ["view-mission", "view-ailab", "view-planner", "view-quiz", "view-game", "view-crew"]) {
-  assert.ok(html.includes(\`id="\${id}"\`), \`Missing application module: \${id}\`);
+  assert.ok(html.includes(`id="${id}"`), `Missing application module: ${id}`);
 }
 assert.equal(html, source, "Netlify index.html must stay in sync with the maintained source HTML.");
 assert.ok(html.includes("/firebase-config.js"), "Firebase runtime config script is not loaded.");
@@ -31,7 +31,7 @@ try {
   for (const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)) {
     const code = match[1].trim();
     if (!code) continue;
-    const scriptPath = join(tempDir, \`inline-\${inlineScriptIndex++}.mjs\`);
+    const scriptPath = join(tempDir, `inline-${inlineScriptIndex++}.mjs`);
     writeFileSync(scriptPath, code, "utf8");
     execFileSync(process.execPath, ["--check", scriptPath], { stdio: "pipe" });
   }
