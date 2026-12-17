@@ -366,9 +366,9 @@
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <!-- Kiri HUD: Gambar Profil, Tajuk Grafiti & Status Pemain -->
       <div class="flex items-center gap-3">
-        <button onclick="switchTab('crew')" title="Tukar Gambar Profil" class="relative w-12 h-12 rounded-full bg-slate-900 border-2 border-emerald-400 flex items-center justify-center overflow-hidden shrink-0 group shadow-lg">
+        <button title="Gambar Profil Pelajar" class="relative w-12 h-12 rounded-full bg-slate-900 border-2 border-emerald-400 flex items-center justify-center overflow-hidden shrink-0 group shadow-lg">
           <img id="hudAvatarImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80" onerror="this.src='https://placehold.co/120x120/0f172a/34d399?text=T4'" alt="Profil" class="w-full h-full object-cover">
-          <span class="absolute inset-0 bg-slate-950/70 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[9px] font-mono text-emerald-300 transition">EDIT</span>
+          
         </button>
         <div>
           <h1 class="font-graffiti text-xl sm:text-2xl text-white gta-stroke leading-none">SAN ANDREAS TECH ACADEMY</h1>
@@ -1598,7 +1598,7 @@
       }).join('');
 
       document.getElementById('weakTopicsAlertList').innerHTML = weakTopics.length
-        ? weakTopics.map(w => `<div>- <strong>${w.name}</strong> (${w.pct}%) — <button onclick="switchTab('ailab'); switchAiSubTab('assistant');" class="underline text-cyan-300">Tanya AI Sekarang</button></div>`).join('')
+        ? weakTopics.map(w => `<div>- <strong>${w.name}</strong> (${w.pct}%) — <button onclick="switchTab('mission');" class="underline text-cyan-300">Buka Modul Ulang Kaji</button></div>`).join('')
         : '<div class="text-emerald-300">Mantap! Semua topik telah melepasi tahap penguasaan 60%.</div>';
 
       const doneCount = plannerTasks.filter(t => t.done).length;
@@ -1751,6 +1751,7 @@
       if (liveDot) liveDot.classList.toggle('hidden', !isRadioPlaying);
       if (disc) disc.classList.toggle('animate-spin', isRadioPlaying);
       renderRadioPlaylist();
+    }
 
     window.toggleRadioPlayPause = function() {
       if (!audioEl) return;
@@ -1863,8 +1864,6 @@
     renderCurrentFlashcard();
     renderDashboardAndPlanner();
     renderRadioPlaylist();
-
-    }
     }
   </script>
 </body>
