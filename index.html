@@ -2525,7 +2525,7 @@
     };
 
     async function callGeminiText(promptText, systemRole) {
-      const endpoint = '/.netlify/functions/gemini';
+      const endpoint = '/api/gemini';
       const prompt = String(promptText || '').trim();
       const role = String(systemRole || '').trim();
       if (!prompt) return null;
