@@ -13,7 +13,7 @@ const firebaseConfig = {
 
 const configured = Boolean(firebaseConfig.apiKey && firebaseConfig.projectId && firebaseConfig.appId);
 const output = [
-  "// Generated during the Netlify build. Do not commit production credentials.",
+  "// Generated during the Vercel build. Do not commit production credentials.",
   `window.SARDEP_FIREBASE_CONFIG = ${JSON.stringify(configured ? firebaseConfig : null)};`,
   `window.SARDEP_FIREBASE_APP_ID = ${JSON.stringify(env.SARDEP_FIREBASE_APP_ID || env.FIREBASE_PROJECT_ID || "gta-elektronik-t4")};`,
   `window.SARDEP_RUNTIME_CONFIGURED = ${JSON.stringify(configured)};`,
@@ -22,7 +22,7 @@ const output = [
 
 writeFileSync("firebase-config.js", output, "utf8");
 
-// Publish only browser assets. Keep netlify/functions outside the public directory.
+// Publish only browser assets. Keep api/gemini.js outside the public directory.
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 copyFileSync("index.html", "dist/index.html");
