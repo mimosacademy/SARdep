@@ -2,6 +2,7 @@ const WINDOW_MS = 60_000;
 const MAX_REQUESTS_PER_WINDOW = 12;
 const MAX_PROMPT_LENGTH = 12_000;
 const MAX_SYSTEM_LENGTH = 2_500;
+const MAX_BODY_BYTES = 16_000;
 const requestWindows = new Map();
 
 function json(statusCode, payload) {
@@ -33,6 +34,7 @@ function isRateLimited(event) {
     || event.headers?.["client-ip"]
     || "unknown";
   const now = Date.now();
+  for (const [key, value] of requestWindows) if (now - value.startedAt >= WINDOW_MS) requestWindows.delete(key);
   const current = requestWindows.get(ip);
   if (!current || now - current.startedAt >= WINDOW_MS) {
     requestWindows.set(ip, { startedAt: now, count: 1 });
@@ -48,6 +50,12 @@ export default async (request, context) => {
       status: 405,
       headers: { "Content-Type": "application/json", "Allow": "POST", "Cache-Control": "no-store" }
     });
+  }
+
+  const contentLength = Number(request.headers.get("content-length") || 0);
+  if (contentLength > MAX_BODY_BYTES) return json(413, { error: "Request is too large." });
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return json(415, { error: "Content-Type must be application/json." });
   }
 
   const apiKey = Netlify.env.get("GEMINI_API_KEY");

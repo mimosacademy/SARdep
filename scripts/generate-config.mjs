@@ -26,6 +26,8 @@ writeFileSync("firebase-config.js", output, "utf8");
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist", { recursive: true });
 copyFileSync("index.html", "dist/index.html");
+// Keep the historical filename available, generated from the canonical entry point.
+copyFileSync("index.html", "gta_electronics_t4_san_andreas_tech_academy-3.html");
 copyFileSync("firebase-config.js", "dist/firebase-config.js");
 copyFileSync("_headers", "dist/_headers");
 console.log(configured

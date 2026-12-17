@@ -178,6 +178,10 @@
       --accent-soft: rgba(52, 211, 153, .12);
     }
     html { scroll-behavior: smooth; }
+    :focus-visible { outline: 3px solid #6ee7b7 !important; outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
     body {
       background: var(--app-bg) !important;
       color: #e7edf6;
@@ -1874,7 +1878,7 @@
             </div>
             ${alreadyFriend
               ? '<span class="text-[10px] font-mono text-emerald-400">KAWAN</span>'
-              : `<button onclick="sendFriendRequestById('${escapeHTML(p.playerId)}')" class="px-2 py-0.5 rounded bg-pink-500 text-slate-950 font-bold text-[10px]">ADD</button>`
+              : `<button onclick="sendFriendRequestById(decodeURIComponent('${encodeURIComponent(p.playerId)}'))" class="px-2 py-0.5 rounded bg-pink-500 text-slate-950 font-bold text-[10px]">ADD</button>`
             }
           </div>`;
       }).join('');
@@ -2001,8 +2005,8 @@
                   <span class="font-mono text-[10px] text-amber-300 ml-1">${escapeHTML(r.fromPlayerId || '')}</span>
                 </div>
                 <div class="flex gap-1 shrink-0">
-                  <button onclick="respondFriendRequest('${escapeHTML(r.id)}', '${escapeHTML(r.fromPlayerId || '')}', '${escapeHTML(r.fromName || 'Rakan')}', true)" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]">TERIMA</button>
-                  <button onclick="respondFriendRequest('${escapeHTML(r.id)}', '${escapeHTML(r.fromPlayerId || '')}', '${escapeHTML(r.fromName || 'Rakan')}', false)" class="px-2 py-1 rounded bg-slate-800 text-rose-300 font-bold text-[10px]">TOLAK</button>
+                  <button onclick="respondFriendRequest(decodeURIComponent('${encodeURIComponent(r.id)}'), decodeURIComponent('${encodeURIComponent(r.fromPlayerId || '')}'), decodeURIComponent('${encodeURIComponent(r.fromName || 'Rakan')}'), true)" class="px-2 py-1 rounded bg-emerald-500 text-slate-950 font-bold text-[10px]">TERIMA</button>
+                  <button onclick="respondFriendRequest(decodeURIComponent('${encodeURIComponent(r.id)}'), decodeURIComponent('${encodeURIComponent(r.fromPlayerId || '')}'), decodeURIComponent('${encodeURIComponent(r.fromName || 'Rakan')}'), false)" class="px-2 py-1 rounded bg-slate-800 text-rose-300 font-bold text-[10px]">TOLAK</button>
                 </div>
               </div>`).join('');
           } else {
@@ -2573,7 +2577,7 @@
       const sysRole = "Anda ialah Lester AI, tutor pakar subjek Teknologi Elektronik Tingkatan 4 (KSSM PKE & Kolej Vokasional Malaysia). Jawab dalam Bahasa Melayu yang santai, jelas, berstruktur dengan poin ringkas dan formula yang tepat. Jangan guna emoji.";
       const answer = await callGeminiText(question, sysRole);
 
-      const finalReply = answer || `Berikut ialah panduan ringkas bagi soalan "${question}":\n- Semak semula formula asas: Hukum Ohm (V = I × R) dan Kuasa (P = V × I).\n- Pastikan kekutuban komponen (Anod + / Katod - pada diod & kapasitor elektrolitik) disambung dengan betul.\n- Gunakan gelang tangan anti-statik (ESD) semasa mengendalikan IC.`;
+      const finalReply = answer || `AI tidak tersedia buat masa ini. Ini panduan umum (bukan jawapan AI) bagi soalan "${question}":\n- Semak semula formula asas: Hukum Ohm (V = I × R) dan Kuasa (P = V × I).\n- Pastikan kekutuban komponen (Anod + / Katod - pada diod & kapasitor elektrolitik) disambung dengan betul.\n- Gunakan gelang tangan anti-statik (ESD) semasa mengendalikan IC.`;
 
       feed.innerHTML += `
         <div class="bg-slate-900/90 border border-cyan-500/30 rounded-lg p-3 text-slate-200 mr-6 whitespace-pre-line">
@@ -2582,7 +2586,7 @@
         </div>`;
       feed.scrollTop = feed.scrollHeight;
 
-      if (status) status.textContent = 'ONLINE';
+      if (status) status.textContent = answer ? 'ONLINE' : 'AI TIDAK TERSEDIA';
       if (btn) btn.disabled = false;
       addCash(15, 'AI Study Assistant');
     };
@@ -2759,7 +2763,7 @@ Pulangkan JSON tulen tanpa markdown dan tanpa emoji dengan struktur:
               <p class="text-sm font-bold text-white">${escapeHTML(item.q)}</p>
               <div class="space-y-1.5">
                 ${(item.options || []).map(opt => `
-                  <button onclick="checkGenObjAnswer(this, '${escapeHTML(opt)}', '${escapeHTML(item.answer)}')" class="w-full text-left p-2.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition">
+                  <button onclick="checkGenObjAnswer(this, decodeURIComponent('${encodeURIComponent(opt)}'), decodeURIComponent('${encodeURIComponent(item.answer)}'))" class="w-full text-left p-2.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 transition">
                     ${escapeHTML(opt)}
                   </button>`).join('')}
               </div>
@@ -3178,6 +3182,7 @@ Pulangkan JSON tulen tanpa markdown dan tanpa emoji dengan struktur:
     renderDashboardAndPlanner();
     renderRadioPlaylist();
     initCloudMultiplayer();
+    }
   </script>
 </body>
 </html>

@@ -11,7 +11,7 @@ const functionFile = "netlify/functions/gemini.mjs";
 for (const id of ["view-mission", "view-ailab", "view-planner", "view-quiz", "view-game", "view-crew"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing application module: ${id}`);
 }
-assert.equal(html, source, "Netlify index.html must stay in sync with the maintained source HTML.");
+assert.ok(source.includes("<!DOCTYPE html>"), "Generated compatibility HTML is missing.");
 assert.ok(html.includes("/firebase-config.js"), "Firebase runtime config script is not loaded.");
 assert.ok(html.includes("/.netlify/functions/gemini"), "AI requests do not use the Netlify Function.");
 assert.ok(!html.includes('const apiKey = ""'), "A legacy client-side Gemini key integration remains.");
@@ -19,10 +19,13 @@ assert.ok(source.includes("PROFESSIONAL UI/UX LAYER"), "Professional UI layer is
 assert.ok(existsSync(functionFile), "Gemini Netlify Function is missing.");
 assert.ok(existsSync("netlify.toml"), "Netlify configuration is missing.");
 assert.ok(existsSync("scripts/generate-config.mjs"), "Firebase config generator is missing.");
+assert.ok(existsSync("firestore.rules"), "Firestore security rules are missing.");
+assert.ok(existsSync(".env.example"), "Safe environment example is missing.");
 assert.ok(existsSync("dist/index.html"), "Frontend entry point was not copied to dist.");
 assert.ok(existsSync("dist/firebase-config.js"), "Generated Firebase config was not copied to dist.");
 assert.ok(existsSync("dist/_headers"), "Static security headers were not copied to dist.");
-assert.equal(readFileSync("dist/index.html", "utf8"), html, "Published index.html differs from the source entry point.");
+assert.equal(readFileSync("dist/index.html", "utf8"), html, "Published index.html differs from canonical source.");
+assert.equal(source, html, "Generated compatibility HTML is stale; run the build.");
 assert.ok(!existsSync("dist/netlify/functions/gemini.mjs"), "Server function source must not be published as a static asset.");
 
 const tempDir = mkdtempSync(join(tmpdir(), "sardep-check-"));
